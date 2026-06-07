@@ -1,0 +1,9 @@
+node_modules/
+.bun/
+.env
+dist/
+coverage/
+/.bunx/
+*.log
+.tmp/
+.bun-cache/

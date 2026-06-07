@@ -1,0 +1,22 @@
+{
+  "name": "requant",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "dev": "bun run --watch src/api/index.ts",
+    "api": "bun run src/api/index.ts",
+    "build": "bun build src/api/index.ts --target=bun --outdir=dist",
+    "gen:sample-data": "bun run scripts/gen-sample-data.ts",
+    "test": "bun test",
+    "typecheck": "bunx tsc --noEmit"
+  },
+  "devDependencies": {
+    "@types/bun": "latest",
+    "@types/node": "latest"
+  },
+  "dependencies": {
+    "@anthropic-ai/sdk": "^0.102.0",
+    "zod": "^4.4.3"
+  }
+}

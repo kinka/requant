@@ -1,0 +1,23 @@
+{
+  "schemaVersion": "1",
+  "name": "ETF 三月动量轮动",
+  "description": "ETF 轮动，每月选过去3个月涨幅最好的两个，市场跌破200日均线空仓",
+  "universe": ["ETF_A", "ETF_B", "ETF_C", "ETF_D", "ETF_E"],
+  "rebalance": "monthly",
+  "logic": {
+    "type": "momentumRotation",
+    "ranking": {
+      "metric": { "type": "rollingReturn", "period": 63 },
+      "order": "desc",
+      "topN": 2
+    },
+    "marketFilter": {
+      "left": { "type": "price" },
+      "op": "gt",
+      "right": { "type": "sma", "period": 200 }
+    }
+  },
+  "sizing": { "scheme": "equalWeight", "maxPerSymbol": 0.5, "totalExposure": 1.0 },
+  "risk": { "maxPerSymbol": 0.5, "maxDrawdownStop": 0.2 },
+  "cost": { "commissionRate": 0.0003, "minCommission": 5, "slippageBps": 5, "stampDutyRate": 0.0005 }
+}

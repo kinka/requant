@@ -1,0 +1,725 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>ReQuant 睿宽</title>
+<style>
+* { box-sizing: border-box; margin: 0; padding: 0; }
+body { font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif; background: #0f1117; color: #e2e8f0; display: flex; height: 100vh; overflow: hidden; font-size: 14px; }
+
+/* Sidebar */
+.sidebar { width: 200px; background: #161b27; border-right: 1px solid #1e2535; display: flex; flex-direction: column; flex-shrink: 0; }
+.logo { padding: 20px 16px 16px; border-bottom: 1px solid #1e2535; }
+.logo-title { font-size: 18px; font-weight: 700; color: #fff; letter-spacing: -0.3px; }
+.logo-sub { font-size: 11px; color: #64748b; margin-top: 2px; }
+nav { flex: 1; padding: 12px 8px; }
+.nav-item { display: flex; align-items: center; gap: 10px; padding: 9px 10px; border-radius: 8px; cursor: pointer; color: #94a3b8; transition: all 0.15s; margin-bottom: 2px; }
+.nav-item:hover { background: #1e2535; color: #e2e8f0; }
+.nav-item.active { background: #1e3a5f; color: #60a5fa; font-weight: 500; }
+.nav-icon { font-size: 16px; width: 20px; text-align: center; }
+.sidebar-footer { padding: 12px 16px; border-top: 1px solid #1e2535; font-size: 12px; color: #475569; }
+
+/* Main */
+.main { flex: 1; display: flex; flex-direction: column; overflow: hidden; }
+.topbar { height: 52px; background: #161b27; border-bottom: 1px solid #1e2535; display: flex; align-items: center; padding: 0 24px; gap: 12px; flex-shrink: 0; }
+.topbar-title { font-size: 15px; font-weight: 600; color: #f1f5f9; }
+.topbar-badge { background: #1e3a5f; color: #60a5fa; font-size: 11px; padding: 2px 8px; border-radius: 20px; }
+.topbar-right { margin-left: auto; display: flex; gap: 8px; }
+.btn { padding: 6px 14px; border-radius: 6px; border: none; cursor: pointer; font-size: 13px; font-weight: 500; transition: all 0.15s; }
+.btn-primary { background: #3b82f6; color: #fff; }
+.btn-primary:hover { background: #2563eb; }
+.btn-ghost { background: transparent; color: #94a3b8; border: 1px solid #1e2535; }
+.btn-ghost:hover { background: #1e2535; color: #e2e8f0; }
+
+.page { flex: 1; overflow-y: auto; padding: 24px; display: none; }
+.page.active { display: block; }
+
+/* Cards */
+.grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; }
+.grid-3 { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 16px; }
+.grid-4 { display: grid; grid-template-columns: 1fr 1fr 1fr 1fr; gap: 16px; }
+.card { background: #161b27; border: 1px solid #1e2535; border-radius: 12px; padding: 20px; }
+.card-sm { background: #161b27; border: 1px solid #1e2535; border-radius: 10px; padding: 16px; }
+.card-label { font-size: 12px; color: #64748b; margin-bottom: 6px; }
+.card-value { font-size: 24px; font-weight: 700; color: #f1f5f9; }
+.card-delta { font-size: 12px; margin-top: 4px; }
+.up { color: #34d399; }
+.down { color: #f87171; }
+.neutral { color: #94a3b8; }
+.section-title { font-size: 13px; font-weight: 600; color: #94a3b8; text-transform: uppercase; letter-spacing: 0.5px; margin-bottom: 12px; }
+
+/* Overview */
+.overview-top { margin-bottom: 20px; }
+.sparkline { height: 40px; width: 100%; }
+.strategy-row { display: flex; align-items: center; padding: 10px 0; border-bottom: 1px solid #1e2535; gap: 12px; }
+.strategy-row:last-child { border-bottom: none; }
+.strategy-dot { width: 8px; height: 8px; border-radius: 50%; flex-shrink: 0; }
+.strategy-name { flex: 1; font-size: 13px; color: #e2e8f0; }
+.strategy-ret { font-size: 13px; font-weight: 600; width: 60px; text-align: right; }
+.strategy-bar-wrap { width: 80px; height: 6px; background: #1e2535; border-radius: 3px; }
+.strategy-bar { height: 100%; border-radius: 3px; }
+
+/* Chat */
+.chat-layout { display: flex; gap: 16px; height: calc(100vh - 100px); }
+.chat-panel { flex: 1; display: flex; flex-direction: column; background: #161b27; border: 1px solid #1e2535; border-radius: 12px; overflow: hidden; }
+.chat-messages { flex: 1; overflow-y: auto; padding: 16px; display: flex; flex-direction: column; gap: 12px; }
+.msg { max-width: 80%; }
+.msg-user { align-self: flex-end; }
+.msg-ai { align-self: flex-start; }
+.msg-bubble { padding: 10px 14px; border-radius: 10px; font-size: 13px; line-height: 1.6; }
+.msg-user .msg-bubble { background: #1e3a5f; color: #bfdbfe; border-bottom-right-radius: 3px; }
+.msg-ai .msg-bubble { background: #1e2535; color: #e2e8f0; border-bottom-left-radius: 3px; }
+.msg-time { font-size: 11px; color: #475569; margin-top: 4px; }
+.msg-user .msg-time { text-align: right; }
+.chat-options { padding: 12px 16px; border-top: 1px solid #1e2535; display: flex; flex-wrap: wrap; gap: 8px; }
+.option-chip { padding: 6px 12px; background: #1e2535; border: 1px solid #2d3748; border-radius: 20px; cursor: pointer; font-size: 12px; color: #94a3b8; transition: all 0.15s; }
+.option-chip:hover { background: #1e3a5f; color: #60a5fa; border-color: #3b82f6; }
+.chat-input-row { padding: 12px 16px; border-top: 1px solid #1e2535; display: flex; gap: 8px; }
+.chat-input { flex: 1; background: #0f1117; border: 1px solid #2d3748; border-radius: 8px; padding: 8px 12px; color: #e2e8f0; font-size: 13px; outline: none; }
+.chat-input:focus { border-color: #3b82f6; }
+.draft-panel { width: 320px; display: flex; flex-direction: column; gap: 12px; }
+.draft-card { background: #161b27; border: 1px solid #1e2535; border-radius: 12px; padding: 16px; flex: 1; }
+.draft-title { font-size: 14px; font-weight: 600; color: #f1f5f9; margin-bottom: 12px; }
+.param-row { display: flex; justify-content: space-between; align-items: center; padding: 6px 0; border-bottom: 1px solid #1e2535; }
+.param-row:last-child { border-bottom: none; }
+.param-key { font-size: 12px; color: #64748b; }
+.param-val { font-size: 12px; font-weight: 500; color: #e2e8f0; }
+.param-val.changed { color: #34d399; }
+.tag { display: inline-block; padding: 2px 8px; border-radius: 4px; font-size: 11px; font-weight: 500; margin: 2px; }
+.tag-blue { background: #1e3a5f; color: #60a5fa; }
+.tag-green { background: #14532d; color: #34d399; }
+.tag-orange { background: #431407; color: #fb923c; }
+
+/* Strategy Card */
+.strategy-cards-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 16px; }
+.strat-card { background: #161b27; border: 1px solid #1e2535; border-radius: 12px; padding: 20px; cursor: pointer; transition: all 0.15s; }
+.strat-card:hover { border-color: #3b82f6; background: #161f2e; }
+.strat-card.selected { border-color: #3b82f6; background: #0e1e3a; }
+.strat-header { display: flex; justify-content: space-between; align-items: flex-start; margin-bottom: 12px; }
+.strat-name { font-size: 14px; font-weight: 600; color: #f1f5f9; }
+.strat-type { font-size: 11px; padding: 2px 8px; border-radius: 4px; background: #1e2535; color: #94a3b8; }
+.strat-metrics { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-top: 12px; }
+.metric { background: #0f1117; border-radius: 6px; padding: 8px; }
+.metric-label { font-size: 11px; color: #475569; }
+.metric-value { font-size: 14px; font-weight: 600; margin-top: 2px; }
+.strat-desc { font-size: 12px; color: #64748b; line-height: 1.5; margin-top: 8px; }
+.strat-tags { margin-top: 10px; }
+
+/* Backtest */
+.backtest-layout { display: flex; gap: 16px; }
+.backtest-sidebar { width: 260px; flex-shrink: 0; }
+.backtest-main { flex: 1; }
+.form-group { margin-bottom: 12px; }
+.form-label { font-size: 12px; color: #64748b; margin-bottom: 4px; display: block; }
+.form-select, .form-input { width: 100%; background: #0f1117; border: 1px solid #2d3748; border-radius: 6px; padding: 7px 10px; color: #e2e8f0; font-size: 13px; outline: none; }
+.form-select:focus, .form-input:focus { border-color: #3b82f6; }
+.chart-placeholder { background: #0f1117; border-radius: 8px; height: 200px; display: flex; align-items: center; justify-content: center; color: #475569; font-size: 12px; position: relative; overflow: hidden; }
+.chart-line { position: absolute; bottom: 0; left: 0; right: 0; height: 100%; }
+.trade-table { width: 100%; border-collapse: collapse; font-size: 12px; }
+.trade-table th { text-align: left; padding: 8px 10px; color: #64748b; border-bottom: 1px solid #1e2535; font-weight: 500; }
+.trade-table td { padding: 8px 10px; border-bottom: 1px solid #1e2535; color: #e2e8f0; }
+.trade-table tr:last-child td { border-bottom: none; }
+.status-dot { display: inline-block; width: 6px; height: 6px; border-radius: 50%; margin-right: 6px; }
+
+/* Risk */
+.risk-layout { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; }
+.risk-meter { width: 120px; height: 60px; margin: 0 auto; position: relative; }
+.risk-gauge { display: flex; flex-direction: column; align-items: center; padding: 20px; }
+.gauge-arc { font-size: 48px; }
+.gauge-label { font-size: 13px; font-weight: 600; margin-top: 4px; }
+.risk-factors { display: flex; flex-direction: column; gap: 8px; margin-top: 12px; }
+.risk-factor { display: flex; align-items: center; gap: 8px; }
+.risk-bar-wrap { flex: 1; height: 6px; background: #1e2535; border-radius: 3px; }
+.risk-bar { height: 100%; border-radius: 3px; }
+.risk-name { font-size: 12px; color: #94a3b8; width: 80px; }
+.risk-pct { font-size: 12px; color: #94a3b8; width: 30px; text-align: right; }
+.decision-row { display: flex; align-items: center; justify-content: space-between; padding: 10px 0; border-bottom: 1px solid #1e2535; }
+.decision-row:last-child { border-bottom: none; }
+.decision-label { font-size: 13px; color: #e2e8f0; }
+.toggle { width: 36px; height: 20px; background: #1e2535; border-radius: 10px; cursor: pointer; position: relative; transition: background 0.2s; }
+.toggle.on { background: #3b82f6; }
+.toggle::after { content: ''; position: absolute; width: 16px; height: 16px; background: #fff; border-radius: 50%; top: 2px; left: 2px; transition: left 0.2s; }
+.toggle.on::after { left: 18px; }
+
+/* Scrollbar */
+::-webkit-scrollbar { width: 4px; }
+::-webkit-scrollbar-track { background: transparent; }
+::-webkit-scrollbar-thumb { background: #2d3748; border-radius: 2px; }
+
+/* SVG chart */
+svg { overflow: visible; }
+</style>
+</head>
+<body>
+
+<div class="sidebar">
+  <div class="logo">
+    <div class="logo-title">睿宽 ReQuant</div>
+    <div class="logo-sub">智能量化投资平台</div>
+  </div>
+  <nav>
+    <div class="nav-item active" onclick="goto('overview',this)">
+      <span class="nav-icon">◈</span> 总览
+    </div>
+    <div class="nav-item" onclick="goto('chat',this)">
+      <span class="nav-icon">◎</span> 聊天建策略
+    </div>
+    <div class="nav-item" onclick="goto('strategy',this)">
+      <span class="nav-icon">◑</span> 策略卡
+    </div>
+    <div class="nav-item" onclick="goto('backtest',this)">
+      <span class="nav-icon">◐</span> 回测
+    </div>
+    <div class="nav-item" onclick="goto('risk',this)">
+      <span class="nav-icon">◉</span> 风险决策
+    </div>
+  </nav>
+  <div class="sidebar-footer">v0.1 · 演示原型</div>
+</div>
+
+<div class="main">
+  <div class="topbar">
+    <span class="topbar-title" id="topbar-title">总览</span>
+    <span class="topbar-badge" id="topbar-badge">实时</span>
+    <div class="topbar-right">
+      <button class="btn btn-ghost">导出</button>
+      <button class="btn btn-primary">+ 新建策略</button>
+    </div>
+  </div>
+
+  <!-- 总览 -->
+  <div class="page active" id="page-overview">
+    <div class="grid-4 overview-top">
+      <div class="card-sm">
+        <div class="card-label">总资产</div>
+        <div class="card-value">¥1,284,600</div>
+        <div class="card-delta up">▲ +3.2% 今日</div>
+      </div>
+      <div class="card-sm">
+        <div class="card-label">今日盈亏</div>
+        <div class="card-value up">+¥39,800</div>
+        <div class="card-delta neutral">已实现 +¥12,400</div>
+      </div>
+      <div class="card-sm">
+        <div class="card-label">持仓策略</div>
+        <div class="card-value">5</div>
+        <div class="card-delta neutral">运行中 3 · 暂停 2</div>
+      </div>
+      <div class="card-sm">
+        <div class="card-label">夏普比率</div>
+        <div class="card-value">1.84</div>
+        <div class="card-delta up">▲ 本周 +0.12</div>
+      </div>
+    </div>
+
+    <div class="grid-2" style="margin-bottom:16px">
+      <div class="card">
+        <div class="section-title">净值曲线</div>
+        <svg class="sparkline" viewBox="0 0 400 60" preserveAspectRatio="none">
+          <defs>
+            <linearGradient id="g1" x1="0" y1="0" x2="0" y2="1">
+              <stop offset="0%" stop-color="#3b82f6" stop-opacity="0.3"/>
+              <stop offset="100%" stop-color="#3b82f6" stop-opacity="0"/>
+            </linearGradient>
+          </defs>
+          <path d="M0,50 L40,45 L80,42 L120,38 L160,35 L200,30 L240,28 L280,22 L320,18 L360,14 L400,10" fill="none" stroke="#3b82f6" stroke-width="2"/>
+          <path d="M0,50 L40,45 L80,42 L120,38 L160,35 L200,30 L240,28 L280,22 L320,18 L360,14 L400,10 L400,60 L0,60Z" fill="url(#g1)"/>
+        </svg>
+        <div style="display:flex;justify-content:space-between;font-size:11px;color:#475569;margin-top:4px">
+          <span>1月</span><span>2月</span><span>3月</span><span>4月</span><span>5月</span><span>6月</span>
+        </div>
+      </div>
+      <div class="card">
+        <div class="section-title">策略表现</div>
+        <div class="strategy-row">
+          <div class="strategy-dot" style="background:#3b82f6"></div>
+          <div class="strategy-name">动量因子 Alpha</div>
+          <div class="strategy-bar-wrap"><div class="strategy-bar" style="width:80%;background:#3b82f6"></div></div>
+          <div class="strategy-ret up">+18.4%</div>
+        </div>
+        <div class="strategy-row">
+          <div class="strategy-dot" style="background:#34d399"></div>
+          <div class="strategy-name">均值回归套利</div>
+          <div class="strategy-bar-wrap"><div class="strategy-bar" style="width:65%;background:#34d399"></div></div>
+          <div class="strategy-ret up">+12.7%</div>
+        </div>
+        <div class="strategy-row">
+          <div class="strategy-dot" style="background:#a78bfa"></div>
+          <div class="strategy-name">高频做市商</div>
+          <div class="strategy-bar-wrap"><div class="strategy-bar" style="width:50%;background:#a78bfa"></div></div>
+          <div class="strategy-ret up">+9.1%</div>
+        </div>
+        <div class="strategy-row">
+          <div class="strategy-dot" style="background:#fb923c"></div>
+          <div class="strategy-name">事件驱动</div>
+          <div class="strategy-bar-wrap"><div class="strategy-bar" style="width:30%;background:#fb923c"></div></div>
+          <div class="strategy-ret up">+5.6%</div>
+        </div>
+        <div class="strategy-row">
+          <div class="strategy-dot" style="background:#f87171"></div>
+          <div class="strategy-name">CTA 趋势跟踪</div>
+          <div class="strategy-bar-wrap"><div class="strategy-bar" style="width:15%;background:#f87171"></div></div>
+          <div class="strategy-ret down">-2.3%</div>
+        </div>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="section-title">近期信号</div>
+      <table class="trade-table">
+        <thead><tr>
+          <th>时间</th><th>策略</th><th>标的</th><th>方向</th><th>数量</th><th>价格</th><th>状态</th>
+        </tr></thead>
+        <tbody>
+          <tr><td>10:32:14</td><td>动量因子</td><td>600036.SH</td><td class="up">买入</td><td>500</td><td>¥47.82</td><td><span class="status-dot" style="background:#34d399"></span>已成交</td></tr>
+          <tr><td>10:18:55</td><td>均值回归</td><td>000858.SZ</td><td class="down">卖出</td><td>300</td><td>¥156.40</td><td><span class="status-dot" style="background:#34d399"></span>已成交</td></tr>
+          <tr><td>09:45:02</td><td>高频做市</td><td>000001.SZ</td><td class="up">买入</td><td>1000</td><td>¥12.37</td><td><span class="status-dot" style="background:#fbbf24"></span>部分成交</td></tr>
+          <tr><td>09:31:08</td><td>CTA趋势</td><td>IF2406</td><td class="down">卖出</td><td>2</td><td>¥3,821</td><td><span class="status-dot" style="background:#f87171"></span>已撤单</td></tr>
+        </tbody>
+      </table>
+    </div>
+  </div>
+
+  <!-- 聊天建策略 -->
+  <div class="page" id="page-chat">
+    <div class="chat-layout">
+      <div class="chat-panel">
+        <div class="chat-messages" id="chat-messages">
+          <div class="msg msg-ai">
+            <div class="msg-bubble">你好！我是睿宽 AI 策略顾问。告诉我你想要什么样的投资策略，我来帮你构建。<br><br>你可以描述风格（趋势/均值回归/套利）、标的（A股/期货/ETF）、风险偏好，或者直接选下方快捷选项。</div>
+            <div class="msg-time">09:00</div>
+          </div>
+        </div>
+        <div class="chat-options" id="chat-options">
+          <div class="option-chip" onclick="sendOption('低风险稳健型策略')">低风险稳健型</div>
+          <div class="option-chip" onclick="sendOption('A股动量因子策略')">A股动量因子</div>
+          <div class="option-chip" onclick="sendOption('期货趋势跟踪CTA')">期货CTA趋势</div>
+          <div class="option-chip" onclick="sendOption('套利中性策略')">市场中性套利</div>
+          <div class="option-chip" onclick="sendOption('高频T+0策略')">高频T+0</div>
+        </div>
+        <div class="chat-input-row">
+          <input class="chat-input" id="chat-input" placeholder="描述你的策略想法…" onkeydown="if(event.key==='Enter')sendMsg()">
+          <button class="btn btn-primary" onclick="sendMsg()">发送</button>
+        </div>
+      </div>
+      <div class="draft-panel">
+        <div class="draft-card">
+          <div class="draft-title">策略草稿</div>
+          <div id="draft-params">
+            <div class="param-row"><span class="param-key">策略类型</span><span class="param-val" id="d-type">—</span></div>
+            <div class="param-row"><span class="param-key">标的池</span><span class="param-val" id="d-pool">—</span></div>
+            <div class="param-row"><span class="param-key">持仓风格</span><span class="param-val" id="d-style">—</span></div>
+            <div class="param-row"><span class="param-key">最大回撤</span><span class="param-val" id="d-dd">—</span></div>
+            <div class="param-row"><span class="param-key">目标收益</span><span class="param-val" id="d-ret">—</span></div>
+            <div class="param-row"><span class="param-key">调仓频率</span><span class="param-val" id="d-freq">—</span></div>
+            <div class="param-row"><span class="param-key">止损阈值</span><span class="param-val" id="d-sl">—</span></div>
+          </div>
+          <div style="margin-top:12px">
+            <div class="section-title">标签</div>
+            <div id="d-tags" style="margin-top:6px"></div>
+          </div>
+        </div>
+        <button class="btn btn-primary" style="width:100%" onclick="goto('backtest',document.querySelectorAll('.nav-item')[3])">去回测 →</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- 策略卡 -->
+  <div class="page" id="page-strategy">
+    <div class="strategy-cards-grid">
+      <div class="strat-card selected" onclick="selectStrat(this)">
+        <div class="strat-header">
+          <div class="strat-name">动量因子 Alpha</div>
+          <span class="strat-type">多因子</span>
+        </div>
+        <div class="strat-desc">基于价格动量、成交量异动和资金流向的综合因子选股，月度调仓。</div>
+        <div class="strat-metrics">
+          <div class="metric"><div class="metric-label">年化收益</div><div class="metric-value up">+18.4%</div></div>
+          <div class="metric"><div class="metric-label">夏普比率</div><div class="metric-value">2.14</div></div>
+          <div class="metric"><div class="metric-label">最大回撤</div><div class="metric-value down">-8.2%</div></div>
+          <div class="metric"><div class="metric-label">胜率</div><div class="metric-value">64%</div></div>
+        </div>
+        <div class="strat-tags">
+          <span class="tag tag-blue">A股</span>
+          <span class="tag tag-green">稳健</span>
+          <span class="tag tag-blue">月调仓</span>
+        </div>
+      </div>
+
+      <div class="strat-card" onclick="selectStrat(this)">
+        <div class="strat-header">
+          <div class="strat-name">均值回归套利</div>
+          <span class="strat-type">统计套利</span>
+        </div>
+        <div class="strat-desc">配对交易策略，识别协整股票对，在价差偏离均值时建仓。</div>
+        <div class="strat-metrics">
+          <div class="metric"><div class="metric-label">年化收益</div><div class="metric-value up">+12.7%</div></div>
+          <div class="metric"><div class="metric-label">夏普比率</div><div class="metric-value">1.88</div></div>
+          <div class="metric"><div class="metric-label">最大回撤</div><div class="metric-value down">-5.1%</div></div>
+          <div class="metric"><div class="metric-label">胜率</div><div class="metric-value">71%</div></div>
+        </div>
+        <div class="strat-tags">
+          <span class="tag tag-blue">市场中性</span>
+          <span class="tag tag-green">低波动</span>
+        </div>
+      </div>
+
+      <div class="strat-card" onclick="selectStrat(this)">
+        <div class="strat-header">
+          <div class="strat-name">期货CTA趋势</div>
+          <span class="strat-type">趋势跟踪</span>
+        </div>
+        <div class="strat-desc">多品种商品期货趋势追踪，使用双均线突破信号，动态调整仓位。</div>
+        <div class="strat-metrics">
+          <div class="metric"><div class="metric-label">年化收益</div><div class="metric-value up">+22.1%</div></div>
+          <div class="metric"><div class="metric-label">夏普比率</div><div class="metric-value">1.52</div></div>
+          <div class="metric"><div class="metric-label">最大回撤</div><div class="metric-value down">-15.3%</div></div>
+          <div class="metric"><div class="metric-label">胜率</div><div class="metric-value">48%</div></div>
+        </div>
+        <div class="strat-tags">
+          <span class="tag tag-orange">高波动</span>
+          <span class="tag tag-blue">期货</span>
+        </div>
+      </div>
+
+      <div class="strat-card" onclick="selectStrat(this)">
+        <div class="strat-header">
+          <div class="strat-name">高频做市商</div>
+          <span class="strat-type">高频</span>
+        </div>
+        <div class="strat-desc">Level2 逐笔数据驱动，买卖盘不平衡做市，日内高频T+0。</div>
+        <div class="strat-metrics">
+          <div class="metric"><div class="metric-label">年化收益</div><div class="metric-value up">+9.1%</div></div>
+          <div class="metric"><div class="metric-label">夏普比率</div><div class="metric-value">3.21</div></div>
+          <div class="metric"><div class="metric-label">最大回撤</div><div class="metric-value down">-2.8%</div></div>
+          <div class="metric"><div class="metric-label">胜率</div><div class="metric-value">82%</div></div>
+        </div>
+        <div class="strat-tags">
+          <span class="tag tag-green">低回撤</span>
+          <span class="tag tag-blue">T+0</span>
+          <span class="tag tag-orange">高换手</span>
+        </div>
+      </div>
+
+      <div class="strat-card" onclick="selectStrat(this)">
+        <div class="strat-header">
+          <div class="strat-name">事件驱动</div>
+          <span class="strat-type">事件</span>
+        </div>
+        <div class="strat-desc">捕捉财报超预期、并购重组、股权激励等事件驱动的短期异动机会。</div>
+        <div class="strat-metrics">
+          <div class="metric"><div class="metric-label">年化收益</div><div class="metric-value up">+15.8%</div></div>
+          <div class="metric"><div class="metric-label">夏普比率</div><div class="metric-value">1.73</div></div>
+          <div class="metric"><div class="metric-label">最大回撤</div><div class="metric-value down">-11.4%</div></div>
+          <div class="metric"><div class="metric-label">胜率</div><div class="metric-value">58%</div></div>
+        </div>
+        <div class="strat-tags">
+          <span class="tag tag-orange">集中持仓</span>
+          <span class="tag tag-blue">A股</span>
+        </div>
+      </div>
+
+      <div class="strat-card" onclick="selectStrat(this)" style="border-style:dashed;cursor:pointer;display:flex;align-items:center;justify-content:center;flex-direction:column;gap:8px">
+        <div style="font-size:32px;color:#2d3748">+</div>
+        <div style="font-size:13px;color:#475569">AI 生成新策略</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- 回测 -->
+  <div class="page" id="page-backtest">
+    <div class="backtest-layout">
+      <div class="backtest-sidebar">
+        <div class="card" style="margin-bottom:12px">
+          <div class="section-title">回测参数</div>
+          <div class="form-group">
+            <label class="form-label">选择策略</label>
+            <select class="form-select">
+              <option>动量因子 Alpha</option>
+              <option>均值回归套利</option>
+              <option>期货CTA趋势</option>
+              <option>高频做市商</option>
+            </select>
+          </div>
+          <div class="form-group">
+            <label class="form-label">回测区间</label>
+            <select class="form-select">
+              <option>2023-01 ~ 2024-06</option>
+              <option>2022-01 ~ 2024-06</option>
+              <option>2020-01 ~ 2024-06</option>
+            </select>
+          </div>
+          <div class="form-group">
+            <label class="form-label">初始资金</label>
+            <input class="form-input" value="¥1,000,000">
+          </div>
+          <div class="form-group">
+            <label class="form-label">手续费率</label>
+            <input class="form-input" value="0.03%">
+          </div>
+          <div class="form-group">
+            <label class="form-label">基准</label>
+            <select class="form-select">
+              <option>沪深300</option>
+              <option>中证500</option>
+              <option>上证50</option>
+            </select>
+          </div>
+          <button class="btn btn-primary" style="width:100%">运行回测</button>
+        </div>
+      </div>
+
+      <div class="backtest-main">
+        <div class="grid-4" style="margin-bottom:16px">
+          <div class="card-sm"><div class="card-label">累计收益</div><div class="card-value up">+41.2%</div><div class="card-delta neutral">基准 +18.5%</div></div>
+          <div class="card-sm"><div class="card-label">年化夏普</div><div class="card-value">2.14</div><div class="card-delta up">▲ 优秀</div></div>
+          <div class="card-sm"><div class="card-label">最大回撤</div><div class="card-value down">-8.2%</div><div class="card-delta neutral">发生于 2023-10</div></div>
+          <div class="card-sm"><div class="card-label">胜率</div><div class="card-value">64.3%</div><div class="card-delta neutral">共 420 笔</div></div>
+        </div>
+
+        <div class="card" style="margin-bottom:16px">
+          <div class="section-title">净值 vs 基准</div>
+          <div class="chart-placeholder">
+            <svg viewBox="0 0 600 160" style="width:100%;height:100%">
+              <defs>
+                <linearGradient id="g2" x1="0" y1="0" x2="0" y2="1">
+                  <stop offset="0%" stop-color="#3b82f6" stop-opacity="0.2"/>
+                  <stop offset="100%" stop-color="#3b82f6" stop-opacity="0"/>
+                </linearGradient>
+                <linearGradient id="g3" x1="0" y1="0" x2="0" y2="1">
+                  <stop offset="0%" stop-color="#64748b" stop-opacity="0.1"/>
+                  <stop offset="100%" stop-color="#64748b" stop-opacity="0"/>
+                </linearGradient>
+              </defs>
+              <path d="M0,140 C60,130 100,120 150,110 C200,100 220,105 260,90 C300,75 320,85 360,68 C400,52 440,58 480,42 C520,28 560,22 600,18" fill="none" stroke="#3b82f6" stroke-width="2"/>
+              <path d="M0,140 C60,130 100,120 150,110 C200,100 220,105 260,90 C300,75 320,85 360,68 C400,52 440,58 480,42 C520,28 560,22 600,18 L600,160 L0,160Z" fill="url(#g2)"/>
+              <path d="M0,140 C80,135 150,130 220,120 C290,110 340,115 400,108 C460,102 520,95 600,90" fill="none" stroke="#475569" stroke-width="1.5" stroke-dasharray="4,3"/>
+              <path d="M0,140 C80,135 150,130 220,120 C290,110 340,115 400,108 C460,102 520,95 600,90 L600,160 L0,160Z" fill="url(#g3)"/>
+            </svg>
+          </div>
+          <div style="display:flex;gap:16px;margin-top:8px;font-size:12px">
+            <span><span style="color:#3b82f6">—</span> 策略净值</span>
+            <span><span style="color:#475569">- -</span> 沪深300基准</span>
+          </div>
+        </div>
+
+        <div class="card">
+          <div class="section-title">交易记录（最近10笔）</div>
+          <table class="trade-table">
+            <thead><tr><th>日期</th><th>标的</th><th>方向</th><th>数量</th><th>价格</th><th>盈亏</th><th>持有天数</th></tr></thead>
+            <tbody>
+              <tr><td>2024-06-03</td><td>600036</td><td class="up">买入</td><td>500</td><td>¥47.82</td><td class="up">+¥2,140</td><td>3</td></tr>
+              <tr><td>2024-05-28</td><td>000858</td><td class="down">卖出</td><td>300</td><td>¥156.40</td><td class="up">+¥4,620</td><td>12</td></tr>
+              <tr><td>2024-05-20</td><td>601318</td><td class="up">买入</td><td>200</td><td>¥89.50</td><td class="down">-¥800</td><td>8</td></tr>
+              <tr><td>2024-05-10</td><td>000001</td><td class="down">卖出</td><td>1000</td><td>¥12.37</td><td class="up">+¥1,230</td><td>5</td></tr>
+              <tr><td>2024-04-25</td><td>600900</td><td class="up">买入</td><td>400</td><td>¥23.80</td><td class="up">+¥3,560</td><td>15</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- 风险决策 -->
+  <div class="page" id="page-risk">
+    <div class="risk-layout">
+      <div class="card">
+        <div class="section-title">组合风险评分</div>
+        <div class="risk-gauge">
+          <div class="gauge-arc">🟡</div>
+          <div class="gauge-label" style="color:#fbbf24">中等风险 · 62分</div>
+        </div>
+        <div class="risk-factors">
+          <div class="risk-factor">
+            <div class="risk-name">市场风险</div>
+            <div class="risk-bar-wrap"><div class="risk-bar" style="width:70%;background:#fbbf24"></div></div>
+            <div class="risk-pct">70%</div>
+          </div>
+          <div class="risk-factor">
+            <div class="risk-name">流动性风险</div>
+            <div class="risk-bar-wrap"><div class="risk-bar" style="width:35%;background:#34d399"></div></div>
+            <div class="risk-pct">35%</div>
+          </div>
+          <div class="risk-factor">
+            <div class="risk-name">集中度风险</div>
+            <div class="risk-bar-wrap"><div class="risk-bar" style="width:55%;background:#fbbf24"></div></div>
+            <div class="risk-pct">55%</div>
+          </div>
+          <div class="risk-factor">
+            <div class="risk-name">波动率风险</div>
+            <div class="risk-bar-wrap"><div class="risk-bar" style="width:45%;background:#34d399"></div></div>
+            <div class="risk-pct">45%</div>
+          </div>
+          <div class="risk-factor">
+            <div class="risk-name">尾部风险</div>
+            <div class="risk-bar-wrap"><div class="risk-bar" style="width:80%;background:#f87171"></div></div>
+            <div class="risk-pct">80%</div>
+          </div>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="section-title">风控开关</div>
+        <div class="decision-row">
+          <div class="decision-label">单策略止损 (-5%)</div>
+          <div class="toggle on" onclick="this.classList.toggle('on')"></div>
+        </div>
+        <div class="decision-row">
+          <div class="decision-label">组合最大回撤熔断</div>
+          <div class="toggle on" onclick="this.classList.toggle('on')"></div>
+        </div>
+        <div class="decision-row">
+          <div class="decision-label">日内波动率限制</div>
+          <div class="toggle" onclick="this.classList.toggle('on')"></div>
+        </div>
+        <div class="decision-row">
+          <div class="decision-label">集中度上限 (20%)</div>
+          <div class="toggle on" onclick="this.classList.toggle('on')"></div>
+        </div>
+        <div class="decision-row">
+          <div class="decision-label">T+1 流动性检查</div>
+          <div class="toggle on" onclick="this.classList.toggle('on')"></div>
+        </div>
+        <div class="decision-row">
+          <div class="decision-label">夜间自动减仓</div>
+          <div class="toggle" onclick="this.classList.toggle('on')"></div>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="section-title">AI 风险建议</div>
+        <div style="font-size:13px;color:#94a3b8;line-height:1.7">
+          <div style="padding:8px;background:#1a1f2e;border-left:3px solid #fbbf24;border-radius:4px;margin-bottom:10px;color:#e2e8f0">
+            ⚠️ 当前组合在 <strong>CTA趋势策略</strong> 上的尾部风险偏高，建议将仓位从 15% 降至 8%。
+          </div>
+          <div style="padding:8px;background:#1a1f2e;border-left:3px solid #34d399;border-radius:4px;margin-bottom:10px;color:#e2e8f0">
+            ✓ 均值回归策略波动率处于历史低位，可考虑适度加仓至 25%。
+          </div>
+          <div style="padding:8px;background:#1a1f2e;border-left:3px solid #3b82f6;border-radius:4px;color:#e2e8f0">
+            ℹ 近期宏观环境波动加剧，建议提高现金比例至 15% 作为缓冲。
+          </div>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="section-title">仓位分布</div>
+        <div style="display:flex;flex-direction:column;gap:8px;margin-top:4px">
+          <div>
+            <div style="display:flex;justify-content:space-between;font-size:12px;color:#94a3b8;margin-bottom:3px"><span>动量因子 Alpha</span><span>30%</span></div>
+            <div style="height:8px;background:#1e2535;border-radius:4px"><div style="height:100%;width:30%;background:#3b82f6;border-radius:4px"></div></div>
+          </div>
+          <div>
+            <div style="display:flex;justify-content:space-between;font-size:12px;color:#94a3b8;margin-bottom:3px"><span>均值回归套利</span><span>22%</span></div>
+            <div style="height:8px;background:#1e2535;border-radius:4px"><div style="height:100%;width:22%;background:#34d399;border-radius:4px"></div></div>
+          </div>
+          <div>
+            <div style="display:flex;justify-content:space-between;font-size:12px;color:#94a3b8;margin-bottom:3px"><span>高频做市商</span><span>20%</span></div>
+            <div style="height:8px;background:#1e2535;border-radius:4px"><div style="height:100%;width:20%;background:#a78bfa;border-radius:4px"></div></div>
+          </div>
+          <div>
+            <div style="display:flex;justify-content:space-between;font-size:12px;color:#94a3b8;margin-bottom:3px"><span>事件驱动</span><span>13%</span></div>
+            <div style="height:8px;background:#1e2535;border-radius:4px"><div style="height:100%;width:13%;background:#fb923c;border-radius:4px"></div></div>
+          </div>
+          <div>
+            <div style="display:flex;justify-content:space-between;font-size:12px;color:#94a3b8;margin-bottom:3px"><span>CTA趋势跟踪</span><span>15%</span></div>
+            <div style="height:8px;background:#1e2535;border-radius:4px"><div style="height:100%;width:15%;background:#f87171;border-radius:4px"></div></div>
+          </div>
+          <div>
+            <div style="display:flex;justify-content:space-between;font-size:12px;color:#94a3b8;margin-bottom:3px"><span>现金</span><span>0%</span></div>
+            <div style="height:8px;background:#1e2535;border-radius:4px"><div style="height:100%;width:0%;background:#475569;border-radius:4px"></div></div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+</div><!-- /main -->
+
+<script>
+const pages = { overview:'总览', chat:'聊天建策略', strategy:'策略卡', backtest:'回测', risk:'风险决策' };
+const badges = { overview:'实时', chat:'草稿', strategy:'5个策略', backtest:'2023~2024', risk:'中等风险' };
+
+function goto(id, el) {
+  document.querySelectorAll('.page').forEach(p => p.classList.remove('active'));
+  document.querySelectorAll('.nav-item').forEach(n => n.classList.remove('active'));
+  document.getElementById('page-' + id).classList.add('active');
+  el.classList.add('active');
+  document.getElementById('topbar-title').textContent = pages[id];
+  document.getElementById('topbar-badge').textContent = badges[id];
+}
+
+function selectStrat(el) {
+  document.querySelectorAll('.strat-card').forEach(c => c.classList.remove('selected'));
+  el.classList.add('selected');
+}
+
+const drafts = {
+  '低风险稳健型策略': { type:'多因子选股', pool:'沪深300成分股', style:'长线持仓', dd:'≤ 5%', ret:'10~15%/年', freq:'月度调仓', sl:'-3%', tags:['低风险','稳健','A股'] },
+  'A股动量因子策略': { type:'动量因子', pool:'A股全市场', style:'中线持仓', dd:'≤ 10%', ret:'18~25%/年', freq:'双周调仓', sl:'-5%', tags:['动量','A股','多因子'] },
+  '期货趋势跟踪CTA': { type:'CTA趋势', pool:'商品期货主力', style:'趋势跟踪', dd:'≤ 15%', ret:'20~30%/年', freq:'日内调整', sl:'-8%', tags:['期货','趋势','高收益'] },
+  '套利中性策略': { type:'统计套利', pool:'配对股票组', style:'市场中性', dd:'≤ 4%', ret:'8~12%/年', freq:'日内调整', sl:'-2%', tags:['中性','低波动','套利'] },
+  '高频T+0策略': { type:'高频做市', pool:'流动性前50', style:'日内T+0', dd:'≤ 2%', ret:'8~10%/年', freq:'毫秒级', sl:'-1%', tags:['高频','T+0','低回撤'] },
+};
+
+const aiReplies = {
+  '低风险稳健型策略': '已为你配置低风险稳健型策略。主要参数：沪深300成分股，月度调仓，最大回撤控制在5%以内，目标年化10~15%。适合稳健投资者。草稿已更新 →',
+  'A股动量因子策略': '已生成A股动量因子策略。通过价格动量、成交量和资金流向三因子综合选股，双周调仓，历史年化约18~25%。草稿已更新 →',
+  '期货趋势跟踪CTA': '已配置商品期货CTA趋势跟踪策略。基于双均线突破信号，动态仓位管理，适合趋势行情。注意：波动率较高，请确认风险承受能力。草稿已更新 →',
+  '套利中性策略': '已生成市场中性套利策略。通过配对交易实现市场免疫，历史最大回撤仅4%，适合追求稳定绝对收益的投资者。草稿已更新 →',
+  '高频T+0策略': '已配置高频T+0做市策略。基于Level2逐笔数据，日内高频交易，胜率达82%，最大回撤极低。需要稳定的行情数据接入。草稿已更新 →',
+};
+
+function updateDraft(key) {
+  const d = drafts[key];
+  if (!d) return;
+  const fields = ['type','pool','style','dd','ret','freq','sl'];
+  const ids = ['d-type','d-pool','d-style','d-dd','d-ret','d-freq','d-sl'];
+  const vals = [d.type, d.pool, d.style, d.dd, d.ret, d.freq, d.sl];
+  ids.forEach((id, i) => {
+    const el = document.getElementById(id);
+    el.textContent = vals[i];
+    el.classList.add('changed');
+    setTimeout(() => el.classList.remove('changed'), 2000);
+  });
+  const tagColors = ['tag-blue','tag-green','tag-orange'];
+  document.getElementById('d-tags').innerHTML = d.tags.map((t,i) => `<span class="tag ${tagColors[i%3]}">${t}</span>`).join('');
+}
+
+function addMsg(text, isUser) {
+  const wrap = document.getElementById('chat-messages');
+  const now = new Date().toLocaleTimeString('zh',{hour:'2-digit',minute:'2-digit'});
+  const div = document.createElement('div');
+  div.className = 'msg ' + (isUser ? 'msg-user' : 'msg-ai');
+  div.innerHTML = `<div class="msg-bubble">${text}</div><div class="msg-time">${now}</div>`;
+  wrap.appendChild(div);
+  wrap.scrollTop = wrap.scrollHeight;
+}
+
+function sendOption(opt) {
+  addMsg(opt, true);
+  setTimeout(() => {
+    const reply = aiReplies[opt] || `好的，我来帮你构建"${opt}"策略，请稍候…`;
+    addMsg(reply, false);
+    updateDraft(opt);
+    // update follow-up options
+    document.getElementById('chat-options').innerHTML = `
+      <div class="option-chip" onclick="addMsg('调整最大回撤限制',true);addMsg('已将最大回撤限制调整为您指定的值，草稿已更新。',false)">调整回撤限制</div>
+      <div class="option-chip" onclick="addMsg('增加止盈条件',true);addMsg('已添加止盈逻辑：当持仓浮盈超过目标收益的80%时触发减仓。',false)">增加止盈</div>
+      <div class="option-chip" onclick="addMsg('换成周频调仓',true);addMsg('调仓频率已更新为周度，其他参数保持不变。',false)">周频调仓</div>
+      <div class="option-chip" onclick="goto('backtest',document.querySelectorAll('.nav-item')[3])">直接去回测</div>
+    `;
+  }, 600);
+}
+
+function sendMsg() {
+  const inp = document.getElementById('chat-input');
+  const v = inp.value.trim();
+  if (!v) return;
+  inp.value = '';
+  addMsg(v, true);
+  setTimeout(() => addMsg('收到！正在分析你的策略需求，请稍候…根据你的描述，我已初步生成策略框架，你可以在右侧草稿中查看并继续调整。', false), 500);
+}
+</script>
+</body>
+</html>

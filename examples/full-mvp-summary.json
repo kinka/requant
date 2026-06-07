@@ -1,0 +1,121 @@
+{
+  "timestamp": "2026-06-07T04:27:46.612Z",
+  "prompt": "ETF 轮动策略，包含 ETF_A 和 ETF_B。当大盘风控良好时做多。",
+  "strategy": {
+    "name": "ETF 三月动量轮动",
+    "universe": [
+      "ETF_A",
+      "ETF_B"
+    ]
+  },
+  "expectationGaps": [
+    {
+      "symbol": "ETF_A",
+      "asOf": "2023-01-17",
+      "metric": "priceImplied",
+      "direction": "beat",
+      "preRunup": 0.15,
+      "realizationRisk": "high",
+      "tier": "L1",
+      "confidence": 0.9,
+      "explanation": "ETF_A 业绩披露超预期，但由于在 2023-01-17 披露前已有 15% 涨幅，存在利好出尽、股价高位估值过高风险。"
+    },
+    {
+      "symbol": "ETF_B",
+      "asOf": "2023-01-17",
+      "metric": "netProfit",
+      "direction": "miss",
+      "preRunup": 0.05,
+      "realizationRisk": "high",
+      "tier": "L2",
+      "confidence": 0.85,
+      "explanation": "ETF_B 净利润不及预期且近期估值维持高位，预期差显著为负，在 2023-01-17 触发高风险拦截。"
+    }
+  ],
+  "backtest": {
+    "initialCash": 100000,
+    "endingEquity": 102743.25814756,
+    "totalTrades": 14,
+    "metrics": {
+      "totalReturn": 0.027432581476,
+      "annualReturn": 0.009159189498,
+      "maxDrawdown": -0.065259256951,
+      "volatility": 0.049659716287,
+      "sharpe": 0.184439021862,
+      "winRate": 0.166666666667,
+      "profitFactor": 0.459199268236,
+      "numTrades": 14,
+      "maxConsecutiveLosses": 4
+    },
+    "decisionCardsCount": 316,
+    "criticalInterventions": [
+      {
+        "date": "2023-11-01",
+        "symbol": "__ACCOUNT__",
+        "action": "caution",
+        "reason": "账户风控激活: 账户总仓位 100.0% 超过上限 95%; 成交后现金比例 0.0% 低于下限 20%",
+        "violatedRules": [
+          "账户总仓位 100.0% 超过上限 95%",
+          "成交后现金比例 0.0% 低于下限 20%"
+        ],
+        "verdict": "caution"
+      },
+      {
+        "date": "2023-11-02",
+        "symbol": "__ACCOUNT__",
+        "action": "caution",
+        "reason": "账户风控激活: ",
+        "violatedRules": [],
+        "verdict": "caution"
+      },
+      {
+        "date": "2023-11-03",
+        "symbol": "__ACCOUNT__",
+        "action": "caution",
+        "reason": "账户风控激活: ",
+        "violatedRules": [],
+        "verdict": "caution"
+      },
+      {
+        "date": "2023-11-06",
+        "symbol": "__ACCOUNT__",
+        "action": "caution",
+        "reason": "账户风控激活: ",
+        "violatedRules": [],
+        "verdict": "caution"
+      },
+      {
+        "date": "2023-11-07",
+        "symbol": "__ACCOUNT__",
+        "action": "caution",
+        "reason": "账户风控激活: ",
+        "violatedRules": [],
+        "verdict": "caution"
+      }
+    ]
+  },
+  "vaccount": {
+    "accountId": "va_assembly",
+    "name": "总装演示虚拟账户",
+    "initialCash": 100000,
+    "currentStatus": "active",
+    "deviationAfterConfirm": {
+      "date": "2023-01-18",
+      "weightDeviation": 3.084735,
+      "recommendation": "stop"
+    },
+    "deviationAfterSkip": {
+      "date": "2023-01-19",
+      "weightDeviation": 3.084735,
+      "recommendation": "stop",
+      "rationale": "当前真实账户收益已严重偏离策略收益 (权重偏离 308%)。主要偏离原因：ETF_A(策略已清仓，真实账户未卖出)。建议停止跟踪并重建虚拟账户。",
+      "topContributors": [
+        {
+          "symbol": "ETF_A",
+          "reason": "策略已清仓，真实账户未卖出",
+          "magnitude": 3.084735
+        }
+      ]
+    }
+  }
+}

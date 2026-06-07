@@ -1,0 +1,2371 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>ReQuant 睿宽 · PC 桌面端原型</title>
+  <style>
+    :root {
+      --bg: #0b111b;
+      --chrome: #0f1724;
+      --nav: #101827;
+      --panel: #161f2e;
+      --panel-2: #1b2636;
+      --panel-3: #202c3e;
+      --line: #2d3a4f;
+      --line-soft: #253246;
+      --text: #edf3fb;
+      --muted: #98a6ba;
+      --faint: #6f7f95;
+      --blue: #5f8dff;
+      --blue-2: #274b91;
+      --cyan: #62c5d8;
+      --green: #4ac58d;
+      --green-soft: rgba(74, 197, 141, 0.12);
+      --amber: #e4b257;
+      --amber-soft: rgba(228, 178, 87, 0.13);
+      --red: #ee6f7b;
+      --red-soft: rgba(238, 111, 123, 0.13);
+      --shadow: 0 18px 45px rgba(0, 0, 0, 0.26);
+    }
+
+    * {
+      box-sizing: border-box;
+    }
+
+    html,
+    body {
+      height: 100%;
+    }
+
+    body {
+      margin: 0;
+      background: var(--bg);
+      color: var(--text);
+      font-family: Inter, ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", "PingFang SC", "Microsoft YaHei", Arial, sans-serif;
+      letter-spacing: 0;
+      overflow: hidden;
+    }
+
+    button,
+    input,
+    select,
+    textarea {
+      font: inherit;
+    }
+
+    button {
+      cursor: pointer;
+    }
+
+    svg {
+      display: block;
+    }
+
+    .app {
+      height: 100vh;
+      display: grid;
+      grid-template-rows: 34px 1fr;
+      min-width: 1160px;
+    }
+
+    .chrome {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+      padding: 0 14px;
+      background: #080d15;
+      border-bottom: 1px solid #182235;
+      color: var(--muted);
+      font-size: 12px;
+      user-select: none;
+    }
+
+    .window-dots {
+      display: flex;
+      align-items: center;
+      gap: 7px;
+      min-width: 112px;
+    }
+
+    .window-dots i {
+      width: 11px;
+      height: 11px;
+      border-radius: 50%;
+      display: block;
+    }
+
+    .window-dots i:nth-child(1) {
+      background: #ff6158;
+    }
+
+    .window-dots i:nth-child(2) {
+      background: #ffbd2e;
+    }
+
+    .window-dots i:nth-child(3) {
+      background: #28c940;
+    }
+
+    .chrome-title {
+      color: #c8d2e2;
+      font-weight: 650;
+    }
+
+    .chrome-right {
+      display: flex;
+      align-items: center;
+      justify-content: flex-end;
+      gap: 14px;
+      min-width: 340px;
+    }
+
+    .dot-ok {
+      width: 7px;
+      height: 7px;
+      border-radius: 50%;
+      background: var(--green);
+      display: inline-block;
+      margin-right: 6px;
+      box-shadow: 0 0 0 4px rgba(74, 197, 141, 0.12);
+    }
+
+    .shell {
+      min-height: 0;
+      display: grid;
+      grid-template-columns: 258px minmax(0, 1fr);
+    }
+
+    .sidebar {
+      min-height: 0;
+      background: var(--nav);
+      border-right: 1px solid #1e293b;
+      padding: 22px 16px;
+      display: flex;
+      flex-direction: column;
+    }
+
+    .brand {
+      display: grid;
+      grid-template-columns: 42px 1fr;
+      align-items: center;
+      gap: 12px;
+      padding: 0 8px 20px;
+      border-bottom: 1px solid #1f2a3b;
+      margin-bottom: 18px;
+    }
+
+    .brand-mark {
+      width: 42px;
+      height: 42px;
+      border-radius: 8px;
+      display: grid;
+      place-items: center;
+      background: linear-gradient(135deg, #6d93ff, #4ac58d);
+      color: #08111e;
+      font-weight: 850;
+      font-size: 19px;
+      box-shadow: 0 12px 28px rgba(95, 141, 255, 0.24);
+    }
+
+    .brand strong {
+      display: block;
+      font-size: 16px;
+      line-height: 1.2;
+      color: #f7fbff;
+    }
+
+    .brand span {
+      display: block;
+      margin-top: 5px;
+      color: var(--muted);
+      font-size: 12px;
+      line-height: 1.2;
+    }
+
+    .nav-group {
+      display: grid;
+      gap: 6px;
+    }
+
+    .nav-button {
+      width: 100%;
+      display: grid;
+      grid-template-columns: 32px 1fr;
+      align-items: center;
+      gap: 10px;
+      border: 1px solid transparent;
+      border-radius: 8px;
+      background: transparent;
+      color: #b9c5d7;
+      padding: 10px;
+      text-align: left;
+    }
+
+    .nav-button svg {
+      width: 18px;
+      height: 18px;
+      color: #7f90a8;
+    }
+
+    .nav-button b {
+      display: block;
+      font-size: 13px;
+      font-weight: 700;
+      line-height: 1.2;
+    }
+
+    .nav-button small {
+      display: block;
+      margin-top: 4px;
+      color: #77879d;
+      font-size: 11px;
+      line-height: 1.2;
+    }
+
+    .nav-button.active {
+      background: #1d2a3d;
+      border-color: #33445d;
+      color: #ffffff;
+    }
+
+    .nav-button.active svg {
+      color: var(--blue);
+    }
+
+    .nav-footer {
+      margin-top: auto;
+      padding: 14px 10px 0;
+      border-top: 1px solid #1f2a3b;
+      color: var(--muted);
+      font-size: 12px;
+      line-height: 1.55;
+    }
+
+    .workspace {
+      min-width: 0;
+      min-height: 0;
+      overflow: hidden;
+      background:
+        linear-gradient(180deg, rgba(95, 141, 255, 0.08), transparent 230px),
+        var(--bg);
+      display: flex;
+      flex-direction: column;
+    }
+
+    .toolbar {
+      min-height: 68px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 20px;
+      padding: 16px 24px;
+      border-bottom: 1px solid #1f2a3b;
+      background: rgba(13, 19, 31, 0.82);
+    }
+
+    .toolbar h1 {
+      margin: 0;
+      font-size: 22px;
+      font-weight: 780;
+      letter-spacing: 0;
+      line-height: 1.2;
+    }
+
+    .toolbar p {
+      margin: 6px 0 0;
+      color: var(--muted);
+      font-size: 13px;
+      line-height: 1.4;
+    }
+
+    .toolbar-actions {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      flex-wrap: wrap;
+      justify-content: flex-end;
+    }
+
+    .content {
+      min-height: 0;
+      overflow: auto;
+      padding: 22px 24px 28px;
+    }
+
+    .page {
+      display: none;
+      animation: enter 160ms ease-out;
+    }
+
+    .page.active {
+      display: block;
+    }
+
+    @keyframes enter {
+      from {
+        opacity: 0;
+        transform: translateY(4px);
+      }
+      to {
+        opacity: 1;
+        transform: translateY(0);
+      }
+    }
+
+    .grid {
+      display: grid;
+      grid-template-columns: repeat(12, minmax(0, 1fr));
+      gap: 14px;
+      align-items: stretch;
+    }
+
+    .span-2 { grid-column: span 2; }
+    .span-3 { grid-column: span 3; }
+    .span-4 { grid-column: span 4; }
+    .span-5 { grid-column: span 5; }
+    .span-6 { grid-column: span 6; }
+    .span-7 { grid-column: span 7; }
+    .span-8 { grid-column: span 8; }
+    .span-9 { grid-column: span 9; }
+    .span-12 { grid-column: span 12; }
+
+    .panel {
+      background: rgba(22, 31, 46, 0.92);
+      border: 1px solid var(--line-soft);
+      border-radius: 8px;
+      box-shadow: var(--shadow);
+      min-width: 0;
+    }
+
+    .panel.pad {
+      padding: 16px;
+    }
+
+    .panel-header {
+      min-height: 48px;
+      padding: 14px 16px 12px;
+      border-bottom: 1px solid #273449;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 14px;
+    }
+
+    .panel-header h2,
+    .panel-header h3 {
+      margin: 0;
+      font-size: 15px;
+      font-weight: 760;
+      line-height: 1.2;
+    }
+
+    .panel-header p {
+      margin: 5px 0 0;
+      color: var(--muted);
+      font-size: 12px;
+      line-height: 1.35;
+    }
+
+    .panel-body {
+      padding: 16px;
+    }
+
+    .metric {
+      padding: 16px;
+      min-height: 128px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      gap: 12px;
+    }
+
+    .metric-label {
+      color: var(--muted);
+      font-size: 12px;
+      line-height: 1.35;
+    }
+
+    .metric-value {
+      display: flex;
+      align-items: baseline;
+      gap: 8px;
+      font-size: 28px;
+      font-weight: 820;
+      line-height: 1;
+    }
+
+    .metric-value small {
+      color: var(--muted);
+      font-size: 13px;
+      font-weight: 650;
+    }
+
+    .metric-foot {
+      color: var(--faint);
+      font-size: 12px;
+      line-height: 1.35;
+    }
+
+    .status-pill,
+    .tag,
+    .field-tag {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      border-radius: 999px;
+      border: 1px solid transparent;
+      white-space: nowrap;
+      line-height: 1;
+    }
+
+    .status-pill {
+      padding: 7px 9px;
+      font-size: 12px;
+      font-weight: 760;
+    }
+
+    .tag {
+      padding: 6px 8px;
+      font-size: 11px;
+      color: #c3cedf;
+      background: #182335;
+      border-color: #2b3b54;
+    }
+
+    .field-tag {
+      padding: 5px 7px;
+      font-size: 11px;
+      font-weight: 760;
+      color: #cbd7e8;
+      background: #223049;
+      border-color: #334867;
+    }
+
+    .ok {
+      color: var(--green);
+    }
+
+    .warn {
+      color: var(--amber);
+    }
+
+    .bad {
+      color: var(--red);
+    }
+
+    .info {
+      color: var(--blue);
+    }
+
+    .pill-ok {
+      color: #bdf2d6;
+      background: var(--green-soft);
+      border-color: rgba(74, 197, 141, 0.32);
+    }
+
+    .pill-warn {
+      color: #ffe0a2;
+      background: var(--amber-soft);
+      border-color: rgba(228, 178, 87, 0.36);
+    }
+
+    .pill-bad {
+      color: #ffc1c7;
+      background: var(--red-soft);
+      border-color: rgba(238, 111, 123, 0.36);
+    }
+
+    .pill-info {
+      color: #c8d8ff;
+      background: rgba(95, 141, 255, 0.13);
+      border-color: rgba(95, 141, 255, 0.34);
+    }
+
+    .btn {
+      min-height: 34px;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      border-radius: 7px;
+      border: 1px solid #34445d;
+      background: #1c283a;
+      color: #dbe5f4;
+      padding: 8px 11px;
+      font-size: 13px;
+      font-weight: 720;
+      line-height: 1;
+    }
+
+    .btn svg {
+      width: 15px;
+      height: 15px;
+    }
+
+    .btn.primary {
+      border-color: #587de2;
+      background: #426fe8;
+      color: #ffffff;
+    }
+
+    .btn.ghost {
+      background: transparent;
+      border-color: #324156;
+      color: #b7c4d7;
+    }
+
+    .btn.warn {
+      border-color: rgba(228, 178, 87, 0.58);
+      background: rgba(228, 178, 87, 0.14);
+      color: #ffe0a2;
+    }
+
+    .btn:focus-visible,
+    .nav-button:focus-visible,
+    .option-button:focus-visible,
+    input:focus-visible,
+    select:focus-visible,
+    textarea:focus-visible {
+      outline: 2px solid var(--blue);
+      outline-offset: 2px;
+    }
+
+    .table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 12px;
+    }
+
+    .table th {
+      color: var(--muted);
+      font-weight: 680;
+      text-align: left;
+      padding: 0 10px 10px;
+      border-bottom: 1px solid #273449;
+    }
+
+    .table td {
+      padding: 11px 10px;
+      border-bottom: 1px solid #232f42;
+      color: #d8e1ef;
+      vertical-align: middle;
+    }
+
+    .table tr:last-child td {
+      border-bottom: 0;
+    }
+
+    .table .num {
+      font-variant-numeric: tabular-nums;
+      text-align: right;
+    }
+
+    .muted {
+      color: var(--muted);
+    }
+
+    .faint {
+      color: var(--faint);
+    }
+
+    .chart-wrap {
+      height: 278px;
+      min-height: 278px;
+      padding: 0 4px 4px;
+    }
+
+    .chart-svg {
+      width: 100%;
+      height: 100%;
+      overflow: visible;
+    }
+
+    .chart-grid {
+      stroke: #2b374b;
+      stroke-width: 1;
+    }
+
+    .chart-axis {
+      stroke: #42516a;
+      stroke-width: 1;
+    }
+
+    .chart-line {
+      fill: none;
+      stroke: var(--blue);
+      stroke-width: 3;
+      stroke-linecap: round;
+      stroke-linejoin: round;
+    }
+
+    .chart-fill {
+      fill: url(#equityFill);
+      opacity: 0.62;
+    }
+
+    .chart-bench {
+      fill: none;
+      stroke: #718096;
+      stroke-width: 2;
+      stroke-dasharray: 6 6;
+      stroke-linecap: round;
+    }
+
+    .legend {
+      display: flex;
+      align-items: center;
+      gap: 14px;
+      flex-wrap: wrap;
+      color: var(--muted);
+      font-size: 12px;
+    }
+
+    .legend i {
+      width: 10px;
+      height: 10px;
+      display: inline-block;
+      border-radius: 2px;
+      margin-right: 6px;
+      vertical-align: -1px;
+    }
+
+    .rule-list {
+      display: grid;
+      gap: 10px;
+    }
+
+    .rule-row {
+      display: grid;
+      grid-template-columns: 116px minmax(0, 1fr) auto;
+      align-items: center;
+      gap: 12px;
+      min-height: 48px;
+      padding: 10px 12px;
+      border: 1px solid #28364a;
+      border-radius: 7px;
+      background: #172233;
+    }
+
+    .rule-row .label {
+      color: var(--muted);
+      font-size: 12px;
+    }
+
+    .rule-row strong {
+      display: block;
+      color: #eff5ff;
+      font-size: 13px;
+      line-height: 1.45;
+      overflow-wrap: anywhere;
+    }
+
+    .traffic-grid {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 10px;
+    }
+
+    .traffic-item {
+      min-height: 100px;
+      padding: 13px;
+      border-radius: 7px;
+      border: 1px solid #2a384d;
+      background: #162233;
+      display: grid;
+      gap: 9px;
+    }
+
+    .traffic-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+    }
+
+    .traffic-light {
+      width: 11px;
+      height: 11px;
+      border-radius: 50%;
+      display: block;
+    }
+
+    .traffic-light.green {
+      background: var(--green);
+      box-shadow: 0 0 0 5px rgba(74, 197, 141, 0.12);
+    }
+
+    .traffic-light.amber {
+      background: var(--amber);
+      box-shadow: 0 0 0 5px rgba(228, 178, 87, 0.12);
+    }
+
+    .traffic-light.red {
+      background: var(--red);
+      box-shadow: 0 0 0 5px rgba(238, 111, 123, 0.12);
+    }
+
+    .traffic-item b {
+      font-size: 19px;
+      line-height: 1;
+    }
+
+    .traffic-item small {
+      color: var(--muted);
+      line-height: 1.35;
+    }
+
+    .progress-track {
+      height: 7px;
+      border-radius: 999px;
+      background: #263349;
+      overflow: hidden;
+    }
+
+    .progress-track i {
+      display: block;
+      height: 100%;
+      width: 0;
+      border-radius: 999px;
+      background: linear-gradient(90deg, var(--blue), var(--green));
+      transition: width 180ms ease;
+    }
+
+    .steps {
+      display: grid;
+      grid-template-columns: repeat(5, minmax(0, 1fr));
+      gap: 8px;
+      margin-bottom: 14px;
+    }
+
+    .step {
+      min-height: 54px;
+      border-radius: 7px;
+      border: 1px solid #2b3a51;
+      background: #152032;
+      padding: 9px;
+      color: var(--muted);
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      gap: 5px;
+      font-size: 12px;
+      line-height: 1.2;
+    }
+
+    .step b {
+      color: #d9e4f4;
+      font-size: 12px;
+    }
+
+    .step.done {
+      border-color: rgba(74, 197, 141, 0.42);
+      background: rgba(74, 197, 141, 0.08);
+    }
+
+    .chat-layout {
+      display: grid;
+      grid-template-columns: minmax(0, 1.35fr) minmax(340px, 0.85fr);
+      gap: 14px;
+      align-items: stretch;
+    }
+
+    .chat-log {
+      height: 410px;
+      overflow: auto;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      padding-right: 4px;
+    }
+
+    .bubble {
+      width: fit-content;
+      max-width: 78%;
+      border: 1px solid #2d3a4e;
+      border-radius: 8px;
+      padding: 10px 12px;
+      font-size: 13px;
+      line-height: 1.55;
+    }
+
+    .bubble.ai {
+      align-self: flex-start;
+      background: #162233;
+      color: #dce7f6;
+    }
+
+    .bubble.user {
+      align-self: flex-end;
+      background: #335bbf;
+      border-color: #4e72d0;
+      color: #ffffff;
+    }
+
+    .bubble .field-tag {
+      margin-bottom: 7px;
+    }
+
+    .option-bank {
+      display: grid;
+      gap: 12px;
+      margin-top: 14px;
+    }
+
+    .option-group {
+      display: grid;
+      grid-template-columns: 110px 1fr;
+      gap: 10px;
+      align-items: start;
+      padding-top: 12px;
+      border-top: 1px solid #273449;
+    }
+
+    .option-group:first-child {
+      padding-top: 0;
+      border-top: 0;
+    }
+
+    .option-label {
+      color: var(--muted);
+      font-size: 12px;
+      padding-top: 9px;
+      line-height: 1.35;
+    }
+
+    .option-list {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+
+    .option-button {
+      border: 1px solid #34445d;
+      border-radius: 999px;
+      background: #182436;
+      color: #d4deec;
+      padding: 8px 10px;
+      font-size: 12px;
+      line-height: 1;
+    }
+
+    .option-button.selected {
+      border-color: rgba(95, 141, 255, 0.8);
+      background: #24457f;
+      color: #ffffff;
+    }
+
+    .chat-input-row {
+      display: grid;
+      grid-template-columns: 1fr auto;
+      gap: 8px;
+      margin-top: 14px;
+      padding-top: 14px;
+      border-top: 1px solid #273449;
+    }
+
+    .text-input,
+    .select-input,
+    .textarea-input {
+      width: 100%;
+      border: 1px solid #35455d;
+      border-radius: 7px;
+      background: #101827;
+      color: #eef4fb;
+      padding: 9px 10px;
+      min-height: 36px;
+    }
+
+    .textarea-input {
+      min-height: 72px;
+      resize: vertical;
+      line-height: 1.45;
+    }
+
+    .draft-summary {
+      display: grid;
+      gap: 10px;
+    }
+
+    .draft-row {
+      display: grid;
+      grid-template-columns: 82px minmax(0, 1fr);
+      gap: 12px;
+      min-height: 46px;
+      align-items: start;
+      padding: 9px 0;
+      border-bottom: 1px solid #263449;
+    }
+
+    .draft-row:last-child {
+      border-bottom: 0;
+    }
+
+    .draft-row span {
+      color: var(--muted);
+      font-size: 12px;
+      line-height: 1.35;
+    }
+
+    .draft-row strong {
+      color: #edf4fb;
+      font-size: 13px;
+      line-height: 1.45;
+      overflow-wrap: anywhere;
+    }
+
+    .code-preview {
+      margin: 14px 0 0;
+      border: 1px solid #2b3a51;
+      border-radius: 7px;
+      background: #0d1420;
+      color: #b8c7da;
+      padding: 12px;
+      font: 12px/1.55 ui-monospace, SFMono-Regular, Menlo, Consolas, "Liberation Mono", monospace;
+      white-space: pre-wrap;
+      overflow: auto;
+      max-height: 210px;
+    }
+
+    .strategy-document {
+      background:
+        linear-gradient(180deg, rgba(95, 141, 255, 0.08), transparent 170px),
+        #131c2a;
+    }
+
+    .doc-title {
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: 16px;
+      padding: 18px;
+      border-bottom: 1px solid #2b3a51;
+    }
+
+    .doc-title h2 {
+      margin: 0;
+      font-size: 18px;
+      line-height: 1.25;
+    }
+
+    .doc-title p {
+      margin: 7px 0 0;
+      color: var(--muted);
+      font-size: 12px;
+      line-height: 1.35;
+    }
+
+    .doc-section {
+      padding: 15px 18px;
+      border-bottom: 1px solid #263449;
+    }
+
+    .doc-section:last-child {
+      border-bottom: 0;
+    }
+
+    .doc-section h3 {
+      margin: 0 0 10px;
+      color: #f0f5ff;
+      font-size: 14px;
+      line-height: 1.2;
+    }
+
+    .doc-section ul {
+      margin: 0;
+      padding-left: 18px;
+      color: #d5e0ee;
+      font-size: 13px;
+      line-height: 1.7;
+    }
+
+    .doc-section li {
+      padding-left: 3px;
+    }
+
+    .preset-row {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+      padding: 14px 16px;
+      border-top: 1px solid #273449;
+    }
+
+    .check-list {
+      display: grid;
+      gap: 9px;
+    }
+
+    .check-row {
+      min-height: 48px;
+      display: grid;
+      grid-template-columns: 26px minmax(0, 1fr) auto;
+      align-items: center;
+      gap: 10px;
+      padding: 10px;
+      border-radius: 7px;
+      border: 1px solid #2b3a51;
+      background: #152133;
+    }
+
+    .check-icon {
+      width: 20px;
+      height: 20px;
+      border-radius: 50%;
+      display: grid;
+      place-items: center;
+      font-size: 12px;
+      font-weight: 800;
+    }
+
+    .check-icon.ok {
+      color: #102018;
+      background: var(--green);
+    }
+
+    .check-icon.warn {
+      color: #20170a;
+      background: var(--amber);
+    }
+
+    .check-icon.bad {
+      color: #22080c;
+      background: var(--red);
+    }
+
+    .check-row b {
+      display: block;
+      font-size: 13px;
+      line-height: 1.35;
+    }
+
+    .check-row small {
+      display: block;
+      margin-top: 4px;
+      color: var(--muted);
+      line-height: 1.35;
+    }
+
+    .split-bars {
+      display: grid;
+      gap: 12px;
+    }
+
+    .split-row {
+      display: grid;
+      grid-template-columns: 96px 1fr 70px;
+      align-items: center;
+      gap: 10px;
+      color: #d9e3f2;
+      font-size: 12px;
+    }
+
+    .split-row .bar {
+      height: 10px;
+      border-radius: 999px;
+      background: #263449;
+      overflow: hidden;
+    }
+
+    .split-row .bar i {
+      display: block;
+      height: 100%;
+      border-radius: 999px;
+      background: linear-gradient(90deg, var(--blue), var(--cyan));
+    }
+
+    .heatmap {
+      display: grid;
+      grid-template-columns: repeat(5, 1fr);
+      gap: 8px;
+    }
+
+    .heat-cell {
+      min-height: 82px;
+      border-radius: 7px;
+      border: 1px solid #2b3a51;
+      padding: 10px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      gap: 8px;
+      font-size: 12px;
+      line-height: 1.35;
+    }
+
+    .heat-cell b {
+      font-size: 17px;
+      line-height: 1;
+    }
+
+    .heat-cell.green {
+      background: rgba(74, 197, 141, 0.1);
+      border-color: rgba(74, 197, 141, 0.31);
+    }
+
+    .heat-cell.amber {
+      background: rgba(228, 178, 87, 0.11);
+      border-color: rgba(228, 178, 87, 0.32);
+    }
+
+    .heat-cell.red {
+      background: rgba(238, 111, 123, 0.11);
+      border-color: rgba(238, 111, 123, 0.32);
+    }
+
+    .form-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 12px;
+    }
+
+    .field {
+      display: grid;
+      gap: 6px;
+    }
+
+    .field.full {
+      grid-column: 1 / -1;
+    }
+
+    .field label {
+      color: var(--muted);
+      font-size: 12px;
+      line-height: 1.3;
+    }
+
+    .decision-result {
+      margin-top: 14px;
+      border: 1px solid #36506f;
+      border-radius: 7px;
+      padding: 12px;
+      background: rgba(95, 141, 255, 0.1);
+      display: grid;
+      gap: 8px;
+    }
+
+    .decision-result h3 {
+      margin: 0;
+      font-size: 15px;
+      line-height: 1.25;
+    }
+
+    .decision-result p {
+      margin: 0;
+      color: #d1dced;
+      font-size: 13px;
+      line-height: 1.5;
+    }
+
+    .decision-result.ok {
+      border-color: rgba(74, 197, 141, 0.4);
+      background: var(--green-soft);
+    }
+
+    .decision-result.warn {
+      border-color: rgba(228, 178, 87, 0.45);
+      background: var(--amber-soft);
+    }
+
+    .decision-result.bad {
+      border-color: rgba(238, 111, 123, 0.45);
+      background: var(--red-soft);
+    }
+
+    .risk-levels {
+      display: grid;
+      gap: 10px;
+    }
+
+    .risk-level {
+      display: grid;
+      grid-template-columns: 88px 1fr auto;
+      align-items: center;
+      gap: 10px;
+      padding: 10px 12px;
+      border: 1px solid #2b3a51;
+      border-radius: 7px;
+      background: #152133;
+      font-size: 12px;
+    }
+
+    .risk-level b {
+      font-size: 13px;
+    }
+
+    .risk-level small {
+      color: var(--muted);
+      line-height: 1.35;
+    }
+
+    .timeline {
+      display: grid;
+      gap: 10px;
+    }
+
+    .timeline-row {
+      display: grid;
+      grid-template-columns: 84px minmax(0, 1fr) auto;
+      gap: 10px;
+      align-items: start;
+      padding-bottom: 10px;
+      border-bottom: 1px solid #263449;
+      font-size: 12px;
+    }
+
+    .timeline-row:last-child {
+      border-bottom: 0;
+      padding-bottom: 0;
+    }
+
+    .timeline-row time {
+      color: var(--muted);
+      font-variant-numeric: tabular-nums;
+    }
+
+    .timeline-row b {
+      display: block;
+      margin-bottom: 4px;
+      font-size: 13px;
+    }
+
+    .timeline-row small {
+      color: var(--muted);
+      line-height: 1.35;
+    }
+
+    .notice {
+      border: 1px solid rgba(228, 178, 87, 0.35);
+      border-radius: 7px;
+      background: rgba(228, 178, 87, 0.1);
+      padding: 11px 12px;
+      color: #ffe1a7;
+      font-size: 12px;
+      line-height: 1.55;
+    }
+
+    @media (max-width: 1280px) {
+      .span-3 { grid-column: span 6; }
+      .span-4 { grid-column: span 6; }
+      .span-5,
+      .span-6,
+      .span-7,
+      .span-8,
+      .span-9 { grid-column: span 12; }
+      .chat-layout { grid-template-columns: 1fr; }
+      .chart-wrap { height: 240px; min-height: 240px; }
+    }
+  </style>
+</head>
+<body>
+  <svg aria-hidden="true" width="0" height="0" style="position:absolute">
+    <symbol id="icon-dashboard" viewBox="0 0 24 24">
+      <path d="M4 13h7V4H4v9Zm0 7h7v-5H4v5Zm9 0h7v-9h-7v9Zm0-11h7V4h-7v5Z" fill="currentColor"/>
+    </symbol>
+    <symbol id="icon-chat" viewBox="0 0 24 24">
+      <path d="M5 5h14v10H8.6L5 18.4V5Zm2 2v6.7l1.8-1.7H17V7H7Z" fill="currentColor"/>
+    </symbol>
+    <symbol id="icon-card" viewBox="0 0 24 24">
+      <path d="M4 5h16v14H4V5Zm2 2v2h12V7H6Zm0 5v5h12v-5H6Z" fill="currentColor"/>
+    </symbol>
+    <symbol id="icon-chart" viewBox="0 0 24 24">
+      <path d="M4 19h17v2H2V4h2v15Zm2-3 4-5 3 3 5-8 1.7 1-6.3 10.1-3.2-3.2-2.6 3.3L6 16Z" fill="currentColor"/>
+    </symbol>
+    <symbol id="icon-shield" viewBox="0 0 24 24">
+      <path d="M12 2 20 5v6c0 5-3.1 9.2-8 11-4.9-1.8-8-6-8-11V5l8-3Zm0 2.2L6 6.4V11c0 3.8 2.1 7.1 6 8.8 3.9-1.7 6-5 6-8.8V6.4l-6-2.2Z" fill="currentColor"/>
+    </symbol>
+    <symbol id="icon-plus" viewBox="0 0 24 24">
+      <path d="M11 5h2v6h6v2h-6v6h-2v-6H5v-2h6V5Z" fill="currentColor"/>
+    </symbol>
+    <symbol id="icon-run" viewBox="0 0 24 24">
+      <path d="M8 5v14l11-7L8 5Z" fill="currentColor"/>
+    </symbol>
+    <symbol id="icon-check" viewBox="0 0 24 24">
+      <path d="m9.4 16.6-4.1-4.1 1.4-1.4 2.7 2.7 7.9-7.9 1.4 1.4-9.3 9.3Z" fill="currentColor"/>
+    </symbol>
+  </svg>
+
+  <div class="app">
+    <header class="chrome">
+      <div class="window-dots" aria-hidden="true"><i></i><i></i><i></i></div>
+      <div class="chrome-title">ReQuant 睿宽 · 本地策略工作台</div>
+      <div class="chrome-right">
+        <span><i class="dot-ok"></i>本地数据已加密</span>
+        <span>行情源：Tushare Pro</span>
+        <span>AI：用户 API Key</span>
+      </div>
+    </header>
+
+    <div class="shell">
+      <aside class="sidebar">
+        <div class="brand">
+          <div class="brand-mark">RQ</div>
+          <div>
+            <strong>ReQuant 睿宽</strong>
+            <span>重新量化你的投资决策</span>
+          </div>
+        </div>
+
+        <nav class="nav-group" aria-label="主导航">
+          <button class="nav-button active" data-page="overview">
+            <svg><use href="#icon-dashboard"></use></svg>
+            <span><b>总览</b><small>账户风险与今日待办</small></span>
+          </button>
+          <button class="nav-button" data-page="chat">
+            <svg><use href="#icon-chat"></use></svg>
+            <span><b>聊天式策略构建</b><small>自然语言到五要素</small></span>
+          </button>
+          <button class="nav-button" data-page="strategy">
+            <svg><use href="#icon-card"></use></svg>
+            <span><b>策略卡片</b><small>规则确认与 DSL 草稿</small></span>
+          </button>
+          <button class="nav-button" data-page="backtest">
+            <svg><use href="#icon-chart"></use></svg>
+            <span><b>回测可信度</b><small>收益、回撤、样本外</small></span>
+          </button>
+          <button class="nav-button" data-page="risk">
+            <svg><use href="#icon-shield"></use></svg>
+            <span><b>风险/交易前决策卡</b><small>核查、豁免、日志</small></span>
+          </button>
+        </nav>
+
+        <div class="nav-footer">
+          MVP 范围：不下单、不预测市场、不提供具体买卖建议。所有策略和决策日志默认保存在本地。
+        </div>
+      </aside>
+
+      <main class="workspace">
+        <header class="toolbar">
+          <div>
+            <h1 id="pageTitle">总览</h1>
+            <p id="pageSubtitle">每日打开软件后的账户风险、策略信号、待核查决策卡。</p>
+          </div>
+          <div class="toolbar-actions" id="toolbarActions">
+            <button class="btn ghost" data-page-jump="risk"><svg><use href="#icon-shield"></use></svg>新建决策卡</button>
+            <button class="btn primary" data-page-jump="chat"><svg><use href="#icon-plus"></use></svg>新建策略</button>
+          </div>
+        </header>
+
+        <div class="content">
+          <section id="overview" class="page active" data-title="总览" data-subtitle="每日打开软件后的账户风险、策略信号、待核查决策卡。">
+            <div class="grid">
+              <div class="panel metric span-3">
+                <div>
+                  <span class="status-pill pill-ok">账户可控</span>
+                  <div class="metric-label" style="margin-top:12px">综合风险评分</div>
+                </div>
+                <div class="metric-value">72 <small>/ 100</small></div>
+                <div class="metric-foot">较昨日 -3，科技主题暴露接近阈值。</div>
+              </div>
+
+              <div class="panel metric span-3">
+                <div>
+                  <span class="status-pill pill-warn">接近上限</span>
+                  <div class="metric-label" style="margin-top:12px">组合总仓位</div>
+                </div>
+                <div class="metric-value">68<small>%</small></div>
+                <div class="metric-foot">现金缓冲 32%，满足最低 20% 要求。</div>
+              </div>
+
+              <div class="panel metric span-3">
+                <div>
+                  <span class="status-pill pill-bad">需核查</span>
+                  <div class="metric-label" style="margin-top:12px">策略最大回撤</div>
+                </div>
+                <div class="metric-value bad">-8.7<small>%</small></div>
+                <div class="metric-foot">距离 12% 暂停线还有 3.3%。</div>
+              </div>
+
+              <div class="panel metric span-3">
+                <div>
+                  <span class="status-pill pill-info">待处理</span>
+                  <div class="metric-label" style="margin-top:12px">今日决策卡</div>
+                </div>
+                <div class="metric-value">2<small>张</small></div>
+                <div class="metric-foot">1 张买入意图，1 张止损复核。</div>
+              </div>
+
+              <div class="panel span-8">
+                <div class="panel-header">
+                  <div>
+                    <h2>账户净值与回撤监控</h2>
+                    <p>蓝线为模拟策略组合，虚线为沪深 300 基准。</p>
+                  </div>
+                  <div class="legend">
+                    <span><i style="background:var(--blue)"></i>策略组合</span>
+                    <span><i style="background:#718096"></i>沪深 300</span>
+                    <span><i style="background:var(--red)"></i>回撤阈值</span>
+                  </div>
+                </div>
+                <div class="panel-body">
+                  <div class="chart-wrap">
+                    <svg class="chart-svg" viewBox="0 0 760 260" role="img" aria-label="账户净值曲线">
+                      <defs>
+                        <linearGradient id="equityFill" x1="0" x2="0" y1="0" y2="1">
+                          <stop offset="0%" stop-color="#5f8dff" stop-opacity="0.34"/>
+                          <stop offset="100%" stop-color="#5f8dff" stop-opacity="0"/>
+                        </linearGradient>
+                      </defs>
+                      <g>
+                        <path class="chart-grid" d="M48 36H730M48 84H730M48 132H730M48 180H730M48 228H730"/>
+                        <path class="chart-grid" d="M48 28V230M184 28V230M320 28V230M456 28V230M592 28V230M730 28V230"/>
+                        <path class="chart-axis" d="M48 230H730M48 28V230"/>
+                        <path d="M48 203 C91 188, 113 181, 148 184 C202 188, 214 150, 252 142 C303 131, 323 105, 362 113 C409 123, 428 91, 471 86 C517 81, 548 73, 594 60 C642 45, 674 56, 730 43 L730 230 L48 230 Z" class="chart-fill"/>
+                        <path d="M48 203 C91 188, 113 181, 148 184 C202 188, 214 150, 252 142 C303 131, 323 105, 362 113 C409 123, 428 91, 471 86 C517 81, 548 73, 594 60 C642 45, 674 56, 730 43" class="chart-line"/>
+                        <path d="M48 207 C104 199, 139 191, 184 188 C241 183, 282 168, 327 163 C380 157, 425 148, 475 143 C530 137, 588 126, 642 118 C683 112, 704 110, 730 106" class="chart-bench"/>
+                        <path d="M48 174H730" stroke="#ee6f7b" stroke-width="1.5" stroke-dasharray="4 7"/>
+                        <text x="55" y="24" fill="#98a6ba" font-size="11">1.28</text>
+                        <text x="55" y="226" fill="#98a6ba" font-size="11">1.00</text>
+                        <text x="638" y="168" fill="#eea0a7" font-size="11">回撤预警线</text>
+                      </g>
+                    </svg>
+                  </div>
+                </div>
+              </div>
+
+              <div class="panel span-4">
+                <div class="panel-header">
+                  <div>
+                    <h2>风控交通灯</h2>
+                    <p>账户层、策略层、持仓层逐级防护。</p>
+                  </div>
+                </div>
+                <div class="panel-body">
+                  <div class="traffic-grid">
+                    <div class="traffic-item">
+                      <div class="traffic-head"><span class="muted">账户层</span><i class="traffic-light green"></i></div>
+                      <b>安全</b>
+                      <small>总亏损 -6.2%，低于 -30% 停止线。</small>
+                    </div>
+                    <div class="traffic-item">
+                      <div class="traffic-head"><span class="muted">策略层</span><i class="traffic-light amber"></i></div>
+                      <b>预警</b>
+                      <small>消费复苏策略距暂停线 3.3%。</small>
+                    </div>
+                    <div class="traffic-item">
+                      <div class="traffic-head"><span class="muted">持仓层</span><i class="traffic-light red"></i></div>
+                      <b>触发</b>
+                      <small>贵州茅台距止损线 0.8%，需核查。</small>
+                    </div>
+                  </div>
+                </div>
+              </div>
+
+              <div class="panel span-7">
+                <div class="panel-header">
+                  <div>
+                    <h2>今日信号与待办</h2>
+                    <p>系统只核查规则，不提供主动投资建议。</p>
+                  </div>
+                  <button class="btn ghost" data-page-jump="risk"><svg><use href="#icon-check"></use></svg>处理决策卡</button>
+                </div>
+                <div class="panel-body">
+                  <table class="table">
+                    <thead>
+                      <tr>
+                        <th>来源</th>
+                        <th>事件</th>
+                        <th>系统核查</th>
+                        <th class="num">距阈值</th>
+                      </tr>
+                    </thead>
+                    <tbody>
+                      <tr>
+                        <td>消费复苏均值回归</td>
+                        <td>600519 触及单笔止损复核</td>
+                        <td><span class="status-pill pill-bad">需决策卡</span></td>
+                        <td class="num bad">0.8%</td>
+                      </tr>
+                      <tr>
+                        <td>ETF 月度动量轮动</td>
+                        <td>本月调仓日已到，Top 2 更新</td>
+                        <td><span class="status-pill pill-ok">允许记录</span></td>
+                        <td class="num ok">6.4%</td>
+                      </tr>
+                      <tr>
+                        <td>低估值红利篮子</td>
+                        <td>持有满 30 日未复盘</td>
+                        <td><span class="status-pill pill-warn">建议复盘</span></td>
+                        <td class="num warn">2 天</td>
+                      </tr>
+                    </tbody>
+                  </table>
+                </div>
+              </div>
+
+              <div class="panel span-5">
+                <div class="panel-header">
+                  <div>
+                    <h2>近期决策日志</h2>
+                    <p>为复盘保留当时的理由和核查结果。</p>
+                  </div>
+                </div>
+                <div class="panel-body">
+                  <div class="timeline">
+                    <div class="timeline-row">
+                      <time>09:32</time>
+                      <div><b>买入意图已记录</b><small>ETF 轮动策略，计划金额 ¥50,000，等待退出预案补齐。</small></div>
+                      <span class="tag">草稿</span>
+                    </div>
+                    <div class="timeline-row">
+                      <time>昨日</time>
+                      <div><b>强制执行原因已保存</b><small>科技主题暴露 46%，用户记录为“跟随既有策略，不新增主题仓位”。</small></div>
+                      <span class="tag">豁免</span>
+                    </div>
+                    <div class="timeline-row">
+                      <time>06-03</time>
+                      <div><b>止损复核通过</b><small>跌破 60 日均线，但未触及单笔 -10% 止损。</small></div>
+                      <span class="tag">通过</span>
+                    </div>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </section>
+
+          <section id="chat" class="page" data-title="聊天式策略构建" data-subtitle="通过多轮追问补齐标的池、买入、卖出、仓位和风控五要素。">
+            <div class="steps" aria-label="策略五要素进度">
+              <div class="step" data-step="universe"><b>1 标的池</b><span>What to trade</span></div>
+              <div class="step" data-step="entry"><b>2 买入条件</b><span>When to buy</span></div>
+              <div class="step" data-step="exit"><b>3 卖出条件</b><span>When to sell</span></div>
+              <div class="step" data-step="position"><b>4 仓位规则</b><span>How much</span></div>
+              <div class="step" data-step="risk"><b>5 风控规则</b><span>How to protect</span></div>
+            </div>
+
+            <div class="chat-layout">
+              <div class="panel">
+                <div class="panel-header">
+                  <div>
+                    <h2>AI 策略构建对话</h2>
+                    <p>每次只追问一个关键参数，并把确认内容写入右侧草稿。</p>
+                  </div>
+                  <span class="status-pill pill-info" id="chatProgressText">已完成 0/5</span>
+                </div>
+                <div class="panel-body">
+                  <div class="chat-log" id="chatLog" aria-live="polite">
+                    <div class="bubble user">我想把“消费板块低估时分批买入，涨多了卖出，跌破纪律就停手”整理成一套策略。</div>
+                    <div class="bubble ai"><span class="field-tag">正在收集：标的池</span>我会把这个想法拆成五个要素。先确认标的池：你希望固定几只消费股，还是用消费 ETF / 行业成分股做范围？</div>
+                  </div>
+
+                  <div class="option-bank">
+                    <div class="option-group">
+                      <div class="option-label">标的池</div>
+                      <div class="option-list">
+                        <button class="option-button" data-field="universe" data-value="固定消费龙头：贵州茅台、五粮液、中国中免，后续手动维护。">固定消费龙头</button>
+                        <button class="option-button" data-field="universe" data-value="消费行业 ETF 与中证消费指数成分股，按季度更新。">消费 ETF + 成分股</button>
+                        <button class="option-button" data-field="universe" data-value="宽基 ETF：沪深300、中证500、创业板、科创50，用作月度轮动。">宽基 ETF 轮动</button>
+                      </div>
+                    </div>
+                    <div class="option-group">
+                      <div class="option-label">买入条件</div>
+                      <div class="option-list">
+                        <button class="option-button" data-field="entry" data-value="PE 低于过去 3 年历史中位数 20%，且收盘价低于 20 日均线。">估值 + 回调</button>
+                        <button class="option-button" data-field="entry" data-value="20 日均线上穿 60 日均线，且指数成交额高于过去 20 日均值。">均线金叉确认</button>
+                        <button class="option-button" data-field="entry" data-value="近 63 个交易日收益率排名前 2，且市场指数在 200 日均线之上。">月度动量排名</button>
+                      </div>
+                    </div>
+                    <div class="option-group">
+                      <div class="option-label">卖出条件</div>
+                      <div class="option-list">
+                        <button class="option-button" data-field="exit" data-value="相对买入成本 +25% 分批止盈，跌破成本 -10% 止损，持有满 180 个交易日强制评估。">止盈止损 + 到期</button>
+                        <button class="option-button" data-field="exit" data-value="跌破 60 日均线卖出；若基本面 ROE 连续两个季度下降，进入复核。">信号反转卖出</button>
+                        <button class="option-button" data-field="exit" data-value="月度调仓时卖出跌出前 2 的标的；市场过滤失效时全部空仓。">轮动调仓卖出</button>
+                      </div>
+                    </div>
+                    <div class="option-group">
+                      <div class="option-label">仓位规则</div>
+                      <div class="option-list">
+                        <button class="option-button" data-field="position" data-value="单笔建仓 15%，分 2 次完成；单标的上限 25%，最低现金储备 20%。">均衡分批</button>
+                        <button class="option-button" data-field="position" data-value="单笔建仓 10%，分 3 次完成；单标的上限 20%，最低现金储备 30%。">保守分批</button>
+                        <button class="option-button" data-field="position" data-value="等权持有前 2 名标的；单标的上限 50%，最低现金储备 0%。">轮动等权</button>
+                      </div>
+                    </div>
+                    <div class="option-group">
+                      <div class="option-label">风控规则</div>
+                      <div class="option-list">
+                        <button class="option-button" data-field="risk" data-value="策略最大回撤超过 20% 暂停新信号；账户总亏损超过 30% 全策略停止；每个交易日收盘后检查。">标准止损</button>
+                        <button class="option-button" data-field="risk" data-value="策略最大回撤超过 15% 暂停；单笔亏损预算不超过账户 1%；连续亏损 3 次冷静 20 个交易日。">保守风控</button>
+                        <button class="option-button" data-field="risk" data-value="市场指数跌破 200 日均线时空仓；策略回撤超过 12% 预警，超过 18% 暂停。">市场过滤</button>
+                      </div>
+                    </div>
+                  </div>
+
+                  <div class="chat-input-row">
+                    <input class="text-input" id="customChatInput" placeholder="也可以输入自定义规则，例如：单只最多 20%，连续亏损 3 次暂停一月" />
+                    <button class="btn" id="customChatSend">加入当前缺失项</button>
+                  </div>
+                </div>
+              </div>
+
+              <div class="panel">
+                <div class="panel-header">
+                  <div>
+                    <h2>实时策略草稿</h2>
+                    <p>草稿可中断保存，五要素完整后才能激活。</p>
+                  </div>
+                  <span class="status-pill pill-warn" id="draftStatus">草稿</span>
+                </div>
+                <div class="panel-body">
+                  <div class="progress-track" aria-label="草稿完整度"><i id="draftProgress"></i></div>
+                  <div class="draft-summary" style="margin-top:14px">
+                    <div class="draft-row"><span>策略名称</span><strong id="draftName">消费复苏均值回归策略</strong></div>
+                    <div class="draft-row"><span>标的池</span><strong id="draftUniverse">待确认</strong></div>
+                    <div class="draft-row"><span>买入条件</span><strong id="draftEntry">待确认</strong></div>
+                    <div class="draft-row"><span>卖出条件</span><strong id="draftExit">待确认</strong></div>
+                    <div class="draft-row"><span>仓位规则</span><strong id="draftPosition">待确认</strong></div>
+                    <div class="draft-row"><span>风控规则</span><strong id="draftRisk">待确认</strong></div>
+                  </div>
+                  <pre class="code-preview" id="dslPreview"></pre>
+                  <div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:14px">
+                    <button class="btn ghost" id="resetDraft">重置草稿</button>
+                    <button class="btn primary" data-page-jump="strategy"><svg><use href="#icon-card"></use></svg>生成策略卡片</button>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </section>
+
+          <section id="strategy" class="page" data-title="策略卡片" data-subtitle="将聊天结果沉淀为非技术用户也能理解的结构化策略卡片。">
+            <div class="grid">
+              <div class="panel strategy-document span-8">
+                <div class="doc-title">
+                  <div>
+                    <h2 id="strategyCardName">消费复苏均值回归策略</h2>
+                    <p>创建时间：2026-06-06 13:20 · 版本：v0.1 · 状态：草稿</p>
+                  </div>
+                  <span class="status-pill pill-warn" id="strategyCompleteness">完整度 0%</span>
+                </div>
+                <div class="doc-section">
+                  <h3>标的池</h3>
+                  <ul><li id="cardUniverse">待确认</li></ul>
+                </div>
+                <div class="doc-section">
+                  <h3>买入条件</h3>
+                  <ul><li id="cardEntry">待确认</li><li>买入信号默认要求所有条件同时满足，除非用户指定任一满足。</li></ul>
+                </div>
+                <div class="doc-section">
+                  <h3>卖出条件</h3>
+                  <ul><li id="cardExit">待确认</li></ul>
+                </div>
+                <div class="doc-section">
+                  <h3>仓位规则</h3>
+                  <ul><li id="cardPosition">待确认</li></ul>
+                </div>
+                <div class="doc-section">
+                  <h3>风控规则</h3>
+                  <ul><li id="cardRisk">待确认</li><li>风险触发只生成核查提醒，不执行实际下单。</li></ul>
+                </div>
+              </div>
+
+              <div class="panel span-4">
+                <div class="panel-header">
+                  <div>
+                    <h2>参数完整性</h2>
+                    <p>五要素全部补齐后可运行回测。</p>
+                  </div>
+                </div>
+                <div class="panel-body">
+                  <div class="check-list" id="strategyChecks">
+                    <div class="check-row" data-check="universe"><span class="check-icon warn">!</span><div><b>标的池</b><small>需要确定固定或动态范围。</small></div><span class="tag">缺失</span></div>
+                    <div class="check-row" data-check="entry"><span class="check-icon warn">!</span><div><b>买入条件</b><small>需要明确触发信号和参数。</small></div><span class="tag">缺失</span></div>
+                    <div class="check-row" data-check="exit"><span class="check-icon warn">!</span><div><b>卖出条件</b><small>需要止盈、止损或信号反转。</small></div><span class="tag">缺失</span></div>
+                    <div class="check-row" data-check="position"><span class="check-icon warn">!</span><div><b>仓位规则</b><small>需要单笔、单标的、现金储备。</small></div><span class="tag">缺失</span></div>
+                    <div class="check-row" data-check="risk"><span class="check-icon warn">!</span><div><b>风控规则</b><small>需要策略层和账户层阈值。</small></div><span class="tag">缺失</span></div>
+                  </div>
+                </div>
+                <div class="preset-row">
+                  <button class="btn ghost" data-preset="conservative">套用保守模板</button>
+                  <button class="btn ghost" data-preset="balanced">套用均衡模板</button>
+                  <button class="btn primary" data-page-jump="backtest"><svg><use href="#icon-run"></use></svg>运行回测</button>
+                </div>
+              </div>
+
+              <div class="panel span-5">
+                <div class="panel-header">
+                  <div>
+                    <h2>策略列表</h2>
+                    <p>草稿、激活和归档策略统一管理。</p>
+                  </div>
+                </div>
+                <div class="panel-body">
+                  <table class="table">
+                    <thead>
+                      <tr><th>策略</th><th>状态</th><th class="num">版本</th></tr>
+                    </thead>
+                    <tbody>
+                      <tr><td>消费复苏均值回归</td><td><span class="status-pill pill-warn">草稿</span></td><td class="num">v0.1</td></tr>
+                      <tr><td>ETF 月度动量轮动</td><td><span class="status-pill pill-ok">激活</span></td><td class="num">v3</td></tr>
+                      <tr><td>低估值红利篮子</td><td><span class="status-pill pill-info">观察</span></td><td class="num">v2</td></tr>
+                    </tbody>
+                  </table>
+                </div>
+              </div>
+
+              <div class="panel span-7">
+                <div class="panel-header">
+                  <div>
+                    <h2>内部 DSL 预览</h2>
+                    <p>系统用于回测与风控解析，默认不要求用户编辑。</p>
+                  </div>
+                </div>
+                <div class="panel-body">
+                  <pre class="code-preview" id="strategyDslPreview" style="max-height:280px"></pre>
+                </div>
+              </div>
+            </div>
+          </section>
+
+          <section id="backtest" class="page" data-title="回测可信度" data-subtitle="把收益指标、样本外验证、过拟合提示和压力测试放在同一页。">
+            <div class="grid">
+              <div class="panel span-8">
+                <div class="panel-header">
+                  <div>
+                    <h2>回测净值曲线</h2>
+                    <p>数据范围：2010-01-01 至 2026-06-06，前复权日线，默认费率已计入。</p>
+                  </div>
+                  <span class="status-pill pill-warn" id="confidencePill">中等可信</span>
+                </div>
+                <div class="panel-body">
+                  <div class="chart-wrap">
+                    <svg class="chart-svg" viewBox="0 0 760 260" role="img" aria-label="回测净值曲线">
+                      <path class="chart-grid" d="M48 36H730M48 84H730M48 132H730M48 180H730M48 228H730"/>
+                      <path class="chart-grid" d="M48 28V230M184 28V230M320 28V230M456 28V230M592 28V230M730 28V230"/>
+                      <path class="chart-axis" d="M48 230H730M48 28V230"/>
+                      <path d="M48 214 C82 199, 109 186, 144 190 C178 194, 201 162, 236 150 C270 137, 301 141, 329 121 C362 98, 391 120, 421 101 C449 83, 481 71, 517 82 C548 91, 575 55, 611 49 C653 41, 683 52, 730 36" class="chart-line"/>
+                      <path d="M48 213 C96 204, 136 194, 184 181 C229 168, 275 175, 322 160 C374 142, 420 133, 463 125 C513 115, 560 104, 612 98 C662 91, 695 82, 730 75" class="chart-bench"/>
+                      <path d="M48 214 C82 199, 109 186, 144 190 C178 194, 201 162, 236 150 C270 137, 301 141, 329 121 C362 98, 391 120, 421 101 C449 83, 481 71, 517 82 C548 91, 575 55, 611 49 C653 41, 683 52, 730 36 L730 230 L48 230 Z" class="chart-fill"/>
+                      <text x="55" y="24" fill="#98a6ba" font-size="11">2.42</text>
+                      <text x="55" y="226" fill="#98a6ba" font-size="11">1.00</text>
+                    </svg>
+                  </div>
+                  <div class="legend">
+                    <span><i style="background:var(--blue)"></i>策略</span>
+                    <span><i style="background:#718096"></i>沪深 300</span>
+                    <span><i style="background:var(--amber)"></i>样本外验证需要关注</span>
+                  </div>
+                </div>
+              </div>
+
+              <div class="panel span-4">
+                <div class="panel-header">
+                  <div>
+                    <h2>可信度提示</h2>
+                    <p>历史表现不代表未来收益。</p>
+                  </div>
+                </div>
+                <div class="panel-body">
+                  <div class="notice" id="confidenceNotice">
+                    中等可信度：交易次数 54 次，样本量可用但不充分；参数数量较多，需要检查参数敏感性。
+                  </div>
+                  <div class="check-list" style="margin-top:12px">
+                    <div class="check-row"><span class="check-icon ok">✓</span><div><b>样本量检查</b><small>54 次交易，大于最低 30 次阈值。</small></div><span class="tag">通过</span></div>
+                    <div class="check-row"><span class="check-icon warn">!</span><div><b>过拟合检查</b><small>PE、MA20、止盈、止损等参数较多。</small></div><span class="tag">提示</span></div>
+                    <div class="check-row"><span class="check-icon warn">!</span><div><b>幸存者偏差</b><small>个股样本未包含退市股票，可能高估收益。</small></div><span class="tag">说明</span></div>
+                    <div class="check-row"><span class="check-icon ok">✓</span><div><b>交易成本</b><small>手续费与印花税已计入默认假设。</small></div><span class="tag">通过</span></div>
+                  </div>
+                </div>
+              </div>
+
+              <div class="panel metric span-2">
+                <div class="metric-label">年化收益率</div>
+                <div class="metric-value ok">12.8<small>%</small></div>
+                <div class="metric-foot">复合年化收益。</div>
+              </div>
+              <div class="panel metric span-2">
+                <div class="metric-label">最大回撤</div>
+                <div class="metric-value bad">-9.6<small>%</small></div>
+                <div class="metric-foot">峰谷最大跌幅。</div>
+              </div>
+              <div class="panel metric span-2">
+                <div class="metric-label">夏普比率</div>
+                <div class="metric-value">1.12</div>
+                <div class="metric-foot">10 年国债为无风险利率。</div>
+              </div>
+              <div class="panel metric span-2">
+                <div class="metric-label">卡玛比率</div>
+                <div class="metric-value">1.33</div>
+                <div class="metric-foot">年化收益 / 最大回撤。</div>
+              </div>
+              <div class="panel metric span-2">
+                <div class="metric-label">胜率</div>
+                <div class="metric-value">57<small>%</small></div>
+                <div class="metric-foot">盈利交易次数占比。</div>
+              </div>
+              <div class="panel metric span-2">
+                <div class="metric-label">交易次数</div>
+                <div class="metric-value">54</div>
+                <div class="metric-foot">2010 至今。</div>
+              </div>
+
+              <div class="panel span-6">
+                <div class="panel-header">
+                  <div>
+                    <h2>样本内 / 样本外表现</h2>
+                    <p>自动拆分 2010-2019 与 2020-至今。</p>
+                  </div>
+                </div>
+                <div class="panel-body">
+                  <div class="split-bars">
+                    <div class="split-row"><span>样本内年化</span><span class="bar"><i style="width:74%"></i></span><b>14.6%</b></div>
+                    <div class="split-row"><span>样本外年化</span><span class="bar"><i style="width:59%"></i></span><b>9.1%</b></div>
+                    <div class="split-row"><span>样本内回撤</span><span class="bar"><i style="width:42%;background:linear-gradient(90deg,var(--red),var(--amber))"></i></span><b>-8.2%</b></div>
+                    <div class="split-row"><span>样本外回撤</span><span class="bar"><i style="width:51%;background:linear-gradient(90deg,var(--red),var(--amber))"></i></span><b>-11.4%</b></div>
+                  </div>
+                </div>
+              </div>
+
+              <div class="panel span-6">
+                <div class="panel-header">
+                  <div>
+                    <h2>压力测试场景</h2>
+                    <p>极端市场环境下的策略表现。</p>
+                  </div>
+                  <button class="btn ghost" id="costButton">提高成本假设</button>
+                </div>
+                <div class="panel-body">
+                  <div class="heatmap">
+                    <div class="heat-cell red"><span>2015 股灾</span><b>-18.4%</b><small>流动性冲击</small></div>
+                    <div class="heat-cell amber"><span>2018 贸易战</span><b>-7.2%</b><small>震荡下行</small></div>
+                    <div class="heat-cell green"><span>2020 疫情</span><b>+4.8%</b><small>快速反弹</small></div>
+                    <div class="heat-cell amber"><span>2021 抱团</span><b>-6.5%</b><small>高估值杀跌</small></div>
+                    <div class="heat-cell red"><span>2022 熊市</span><b>-13.1%</b><small>成长重挫</small></div>
+                  </div>
+                </div>
+              </div>
+
+              <div class="panel span-12">
+                <div class="panel-header">
+                  <div>
+                    <h2>强制风险提示</h2>
+                    <p>回测结果页面必须展示。</p>
+                  </div>
+                </div>
+                <div class="panel-body">
+                  <div class="notice">
+                    风险提示：ReQuant 睿宽是策略构建与回测工具，不构成投资建议。历史回测结果不代表未来收益，量化策略在实盘中可能因市场变化、执行成本等因素表现与回测存在显著差异。投资有风险，决策需谨慎。
+                  </div>
+                </div>
+              </div>
+            </div>
+          </section>
+
+          <section id="risk" class="page" data-title="风险/交易前决策卡" data-subtitle="下单前完成标准化核查，记录理由、退出预案和规则豁免。">
+            <div class="grid">
+              <div class="panel span-4">
+                <div class="panel-header">
+                  <div>
+                    <h2>风控层级</h2>
+                    <p>账户层优先级最高，其次是策略层和持仓层。</p>
+                  </div>
+                </div>
+                <div class="panel-body">
+                  <div class="risk-levels">
+                    <div class="risk-level"><b>账户层</b><small>账户总亏损 -6.2%，未触发 -30% 停止线。</small><span class="status-pill pill-ok">安全</span></div>
+                    <div class="risk-level"><b>策略层</b><small>消费复苏策略回撤 -8.7%，距离 12% 预警线 3.3%。</small><span class="status-pill pill-warn">预警</span></div>
+                    <div class="risk-level"><b>持仓层</b><small>600519 当前浮亏 -9.2%，接近 -10% 止损线。</small><span class="status-pill pill-bad">触发</span></div>
+                    <div class="risk-level"><b>频率层</b><small>今日交易意图 1 次，低于单日 3 次限制。</small><span class="status-pill pill-ok">安全</span></div>
+                  </div>
+                </div>
+              </div>
+
+              <div class="panel span-8">
+                <div class="panel-header">
+                  <div>
+                    <h2>交易前决策卡</h2>
+                    <p>系统自动核查规则，用户必须补齐交易理由和退出预案。</p>
+                  </div>
+                  <span class="status-pill pill-warn" id="decisionStatus">待核查</span>
+                </div>
+                <div class="panel-body">
+                  <div class="form-grid">
+                    <div class="field">
+                      <label for="decisionAsset">交易标的</label>
+                      <select class="select-input" id="decisionAsset">
+                        <option>贵州茅台 600519</option>
+                        <option>消费 ETF 159928</option>
+                        <option>沪深300 ETF 510300</option>
+                      </select>
+                    </div>
+                    <div class="field">
+                      <label for="decisionSide">方向</label>
+                      <select class="select-input" id="decisionSide">
+                        <option>买入</option>
+                        <option>卖出</option>
+                        <option>止损复核</option>
+                      </select>
+                    </div>
+                    <div class="field">
+                      <label for="decisionAmount">计划金额</label>
+                      <input class="text-input" id="decisionAmount" value="80000" inputmode="numeric" />
+                    </div>
+                    <div class="field">
+                      <label for="decisionStrategy">所属策略</label>
+                      <select class="select-input" id="decisionStrategy">
+                        <option>消费复苏均值回归策略</option>
+                        <option>ETF 月度动量轮动</option>
+                        <option>低估值红利篮子</option>
+                      </select>
+                    </div>
+                    <div class="field full">
+                      <label for="decisionReason">触发这笔交易的具体信号或理由，至少 20 字</label>
+                      <textarea class="textarea-input" id="decisionReason">当前标的已进入策略标的池，估值低于三年中位数，且价格回调到计划区间，准备按规则第一笔建仓。</textarea>
+                    </div>
+                    <div class="field">
+                      <label for="decisionTakeProfit">止盈目标</label>
+                      <input class="text-input" id="decisionTakeProfit" value="相对买入成本 +25% 分批止盈" />
+                    </div>
+                    <div class="field">
+                      <label for="decisionStopLoss">止损计划</label>
+                      <input class="text-input" id="decisionStopLoss" value="相对买入成本 -10% 离场" />
+                    </div>
+                    <div class="field full">
+                      <label for="decisionReview">重新评估时间点</label>
+                      <input class="text-input" id="decisionReview" value="买入后 30 个交易日，或触及止损 / 止盈条件时立即复核" />
+                    </div>
+                  </div>
+
+                  <div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:14px">
+                    <button class="btn primary" id="runDecisionCheck"><svg><use href="#icon-check"></use></svg>核查交易计划</button>
+                    <button class="btn ghost" id="saveDecision">保存决策卡</button>
+                    <button class="btn warn" id="forceDecision">强制执行并记录原因</button>
+                  </div>
+
+                  <div class="decision-result warn" id="decisionResult">
+                    <h3>等待核查</h3>
+                    <p>填写交易理由、退出预案和金额后，系统会检查是否符合策略规则、仓位限制与账户风险状态。</p>
+                  </div>
+                </div>
+              </div>
+
+              <div class="panel span-6">
+                <div class="panel-header">
+                  <div>
+                    <h2>系统核查项</h2>
+                    <p>通过、警告、阻断都会写入决策日志。</p>
+                  </div>
+                </div>
+                <div class="panel-body">
+                  <div class="check-list" id="decisionChecks">
+                    <div class="check-row"><span class="check-icon ok">✓</span><div><b>策略规则匹配</b><small>当前理由包含估值、价格回调和分批建仓。</small></div><span class="tag">待核查</span></div>
+                    <div class="check-row"><span class="check-icon warn">!</span><div><b>单标的仓位</b><small>计划金额可能让单标的接近 25% 上限。</small></div><span class="tag">待核查</span></div>
+                    <div class="check-row"><span class="check-icon ok">✓</span><div><b>账户整体风险</b><small>账户层仍在安全区间。</small></div><span class="tag">待核查</span></div>
+                    <div class="check-row"><span class="check-icon warn">!</span><div><b>退出预案完整</b><small>止盈、止损、复查时间必须完整。</small></div><span class="tag">待核查</span></div>
+                  </div>
+                </div>
+              </div>
+
+              <div class="panel span-6">
+                <div class="panel-header">
+                  <div>
+                    <h2>决策日志</h2>
+                    <p>复盘时对比策略信号和用户实际执行。</p>
+                  </div>
+                </div>
+                <div class="panel-body">
+                  <div class="timeline" id="decisionLog">
+                    <div class="timeline-row">
+                      <time>06-06</time>
+                      <div><b>消费 ETF 买入意图</b><small>系统结论：谨慎允许。用户理由完整，仓位接近上限。</small></div>
+                      <span class="tag">警告</span>
+                    </div>
+                    <div class="timeline-row">
+                      <time>06-04</time>
+                      <div><b>科技主题追加买入</b><small>系统结论：橙色警告。用户填写规则豁免原因后保存。</small></div>
+                      <span class="tag">豁免</span>
+                    </div>
+                    <div class="timeline-row">
+                      <time>05-31</time>
+                      <div><b>红利篮子止盈</b><small>系统结论：通过。触发 +25% 分批止盈规则。</small></div>
+                      <span class="tag">通过</span>
+                    </div>
+                  </div>
+                </div>
+              </div>
+
+              <div class="panel span-12">
+                <div class="panel-header">
+                  <div>
+                    <h2>决策卡底部风险提示</h2>
+                    <p>每张决策卡提交前强制展示。</p>
+                  </div>
+                </div>
+                <div class="panel-body">
+                  <div class="notice">
+                    风险提示：ReQuant 睿宽是策略构建与回测工具，不构成投资建议。系统仅根据用户确认的策略规则执行核查，不预测市场走势，也不替代用户自主判断。
+                  </div>
+                </div>
+              </div>
+            </div>
+          </section>
+        </div>
+      </main>
+    </div>
+  </div>
+
+  <script>
+    const labels = {
+      universe: "标的池",
+      entry: "买入条件",
+      exit: "卖出条件",
+      position: "仓位规则",
+      risk: "风控规则"
+    };
+
+    const fieldOrder = ["universe", "entry", "exit", "position", "risk"];
+
+    const defaults = {
+      name: "消费复苏均值回归策略",
+      universe: "",
+      entry: "",
+      exit: "",
+      position: "",
+      risk: ""
+    };
+
+    const state = {
+      strategy: { ...defaults },
+      highCost: false,
+      decisionSaved: 0
+    };
+
+    const pageMeta = {
+      overview: {
+        actions: `
+          <button class="btn ghost" data-page-jump="risk"><svg><use href="#icon-shield"></use></svg>新建决策卡</button>
+          <button class="btn primary" data-page-jump="chat"><svg><use href="#icon-plus"></use></svg>新建策略</button>
+        `
+      },
+      chat: {
+        actions: `
+          <button class="btn ghost" id="toolbarSaveDraft">保存草稿</button>
+          <button class="btn primary" data-page-jump="strategy"><svg><use href="#icon-card"></use></svg>生成策略卡片</button>
+        `
+      },
+      strategy: {
+        actions: `
+          <button class="btn ghost" data-page-jump="chat">返回对话</button>
+          <button class="btn primary" data-page-jump="backtest"><svg><use href="#icon-run"></use></svg>运行回测</button>
+        `
+      },
+      backtest: {
+        actions: `
+          <button class="btn ghost" data-page-jump="strategy">查看策略卡片</button>
+          <button class="btn primary" data-page-jump="risk"><svg><use href="#icon-shield"></use></svg>生成决策卡</button>
+        `
+      },
+      risk: {
+        actions: `
+          <button class="btn ghost" data-page-jump="backtest">查看可信度</button>
+          <button class="btn primary" id="toolbarDecisionCheck"><svg><use href="#icon-check"></use></svg>核查交易计划</button>
+        `
+      }
+    };
+
+    function go(pageId) {
+      const page = document.getElementById(pageId);
+      if (!page) return;
+
+      document.querySelectorAll(".page").forEach((item) => item.classList.toggle("active", item.id === pageId));
+      document.querySelectorAll(".nav-button").forEach((item) => item.classList.toggle("active", item.dataset.page === pageId));
+      document.getElementById("pageTitle").textContent = page.dataset.title || "";
+      document.getElementById("pageSubtitle").textContent = page.dataset.subtitle || "";
+      document.getElementById("toolbarActions").innerHTML = pageMeta[pageId]?.actions || "";
+      bindDynamicButtons();
+    }
+
+    function bindDynamicButtons() {
+      document.querySelectorAll("[data-page-jump]").forEach((button) => {
+        button.onclick = () => go(button.dataset.pageJump);
+      });
+
+      const toolbarDecisionCheck = document.getElementById("toolbarDecisionCheck");
+      if (toolbarDecisionCheck) {
+        toolbarDecisionCheck.onclick = runDecisionCheck;
+      }
+
+      const toolbarSaveDraft = document.getElementById("toolbarSaveDraft");
+      if (toolbarSaveDraft) {
+        toolbarSaveDraft.onclick = () => addChat("ai", "草稿已自动保存在本地原型状态中。正式产品会写入本地 SQLite。", "系统");
+      }
+    }
+
+    function missingFields() {
+      return fieldOrder.filter((field) => !state.strategy[field]);
+    }
+
+    function completedCount() {
+      return fieldOrder.length - missingFields().length;
+    }
+
+    function percentComplete() {
+      return Math.round((completedCount() / fieldOrder.length) * 100);
+    }
+
+    function strategyDsl() {
+      return {
+        strategy: {
+          meta: {
+            id: "draft-consumer-001",
+            name: state.strategy.name,
+            version: 1,
+            created_at: "2026-06-06T13:20:00+08:00",
+            status: percentComplete() === 100 ? "draft_ready" : "draft"
+          },
+          universe: state.strategy.universe || "待确认",
+          entry_rules: state.strategy.entry || "待确认",
+          exit_rules: state.strategy.exit || "待确认",
+          position_rules: state.strategy.position || "待确认",
+          risk_rules: state.strategy.risk || "待确认"
+        }
+      };
+    }
+
+    function updateStrategyViews() {
+      const pct = percentComplete();
+      const status = pct === 100 ? "可回测" : "草稿";
+      const statusClass = pct === 100 ? "status-pill pill-ok" : "status-pill pill-warn";
+      const ids = {
+        draftName: state.strategy.name,
+        draftUniverse: state.strategy.universe || "待确认",
+        draftEntry: state.strategy.entry || "待确认",
+        draftExit: state.strategy.exit || "待确认",
+        draftPosition: state.strategy.position || "待确认",
+        draftRisk: state.strategy.risk || "待确认",
+        strategyCardName: state.strategy.name,
+        cardUniverse: state.strategy.universe || "待确认",
+        cardEntry: state.strategy.entry || "待确认",
+        cardExit: state.strategy.exit || "待确认",
+        cardPosition: state.strategy.position || "待确认",
+        cardRisk: state.strategy.risk || "待确认"
+      };
+
+      Object.entries(ids).forEach(([id, value]) => {
+        const el = document.getElementById(id);
+        if (el) el.textContent = value;
+      });
+
+      document.getElementById("draftProgress").style.width = `${pct}%`;
+      document.getElementById("chatProgressText").textContent = `已完成 ${completedCount()}/5`;
+      document.getElementById("draftStatus").textContent = status;
+      document.getElementById("draftStatus").className = statusClass;
+      document.getElementById("strategyCompleteness").textContent = `完整度 ${pct}%`;
+      document.getElementById("strategyCompleteness").className = statusClass;
+      document.getElementById("dslPreview").textContent = JSON.stringify(strategyDsl(), null, 2);
+      document.getElementById("strategyDslPreview").textContent = JSON.stringify(strategyDsl(), null, 2);
+
+      document.querySelectorAll(".step").forEach((step) => {
+        step.classList.toggle("done", Boolean(state.strategy[step.dataset.step]));
+      });
+
+      document.querySelectorAll("#strategyChecks .check-row").forEach((row) => {
+        const field = row.dataset.check;
+        const icon = row.querySelector(".check-icon");
+        const tag = row.querySelector(".tag");
+        const done = Boolean(state.strategy[field]);
+        icon.textContent = done ? "✓" : "!";
+        icon.className = done ? "check-icon ok" : "check-icon warn";
+        tag.textContent = done ? "已确认" : "缺失";
+      });
+    }
+
+    function addChat(type, message, fieldLabel) {
+      const log = document.getElementById("chatLog");
+      const bubble = document.createElement("div");
+      bubble.className = `bubble ${type}`;
+      if (fieldLabel) {
+        bubble.innerHTML = `<span class="field-tag">${fieldLabel}</span>${escapeHtml(message)}`;
+      } else {
+        bubble.textContent = message;
+      }
+      log.appendChild(bubble);
+      log.scrollTop = log.scrollHeight;
+    }
+
+    function escapeHtml(value) {
+      return String(value)
+        .replaceAll("&", "&amp;")
+        .replaceAll("<", "&lt;")
+        .replaceAll(">", "&gt;")
+        .replaceAll('"', "&quot;");
+    }
+
+    function selectOption(button) {
+      const field = button.dataset.field;
+      const value = button.dataset.value;
+      state.strategy[field] = value;
+
+      document.querySelectorAll(`.option-button[data-field="${field}"]`).forEach((item) => {
+        item.classList.toggle("selected", item === button);
+      });
+
+      addChat("user", button.textContent.trim());
+
+      const missing = missingFields();
+      if (missing.length === 0) {
+        addChat("ai", "五个要素已补齐。我已生成结构化策略草稿，你可以进入策略卡片页确认并运行回测。", "策略草稿完整");
+      } else {
+        const next = missing[0];
+        addChat("ai", `已写入“${labels[field]}”。下一步需要确认“${labels[next]}”，你可以点击快捷选项，也可以输入自定义规则。`, `已确认：${labels[field]}`);
+      }
+
+      updateStrategyViews();
+    }
+
+    function addCustomRule() {
+      const input = document.getElementById("customChatInput");
+      const value = input.value.trim();
+      if (!value) return;
+
+      const target = missingFields()[0] || "risk";
+      state.strategy[target] = value;
+      document.querySelectorAll(`.option-button[data-field="${target}"]`).forEach((item) => item.classList.remove("selected"));
+      addChat("user", value);
+      addChat("ai", `已把这段规则写入“${labels[target]}”。`, `已确认：${labels[target]}`);
+      input.value = "";
+      updateStrategyViews();
+    }
+
+    function resetDraft() {
+      state.strategy = { ...defaults };
+      document.querySelectorAll(".option-button").forEach((button) => button.classList.remove("selected"));
+      addChat("ai", "草稿已重置。我们重新从标的池开始确认。", "系统");
+      updateStrategyViews();
+    }
+
+    function applyPreset(type) {
+      if (type === "conservative") {
+        state.strategy.position = "单笔建仓 10%，分 3 次完成；单标的上限 20%，最低现金储备 30%。";
+        state.strategy.risk = "策略最大回撤超过 15% 暂停；单笔亏损预算不超过账户 1%；连续亏损 3 次冷静 20 个交易日。";
+      } else {
+        state.strategy.position = "单笔建仓 15%，分 2 次完成；单标的上限 25%，最低现金储备 20%。";
+        state.strategy.risk = "策略最大回撤超过 20% 暂停新信号；账户总亏损超过 30% 全策略停止；每个交易日收盘后检查。";
+      }
+      updateStrategyViews();
+      go("strategy");
+    }
+
+    function toggleCost() {
+      state.highCost = !state.highCost;
+      const pill = document.getElementById("confidencePill");
+      const notice = document.getElementById("confidenceNotice");
+      const button = document.getElementById("costButton");
+      if (state.highCost) {
+        pill.textContent = "低可信";
+        pill.className = "status-pill pill-bad";
+        notice.textContent = "低可信度提示：成本假设提高后，策略收益显著衰减，说明换手率和执行成本对结果影响较大。建议降低交易频率或重新验证参数。";
+        button.textContent = "恢复默认成本";
+      } else {
+        pill.textContent = "中等可信";
+        pill.className = "status-pill pill-warn";
+        notice.textContent = "中等可信度：交易次数 54 次，样本量可用但不充分；参数数量较多，需要检查参数敏感性。";
+        button.textContent = "提高成本假设";
+      }
+    }
+
+    function runDecisionCheck() {
+      const amount = Number(String(document.getElementById("decisionAmount").value).replace(/[^\d.]/g, ""));
+      const reason = document.getElementById("decisionReason").value.trim();
+      const stopLoss = document.getElementById("decisionStopLoss").value.trim();
+      const takeProfit = document.getElementById("decisionTakeProfit").value.trim();
+      const review = document.getElementById("decisionReview").value.trim();
+      const result = document.getElementById("decisionResult");
+      const status = document.getElementById("decisionStatus");
+      const checkRows = Array.from(document.querySelectorAll("#decisionChecks .check-row"));
+
+      let level = "ok";
+      let title = "全部通过";
+      let message = "交易理由和退出预案完整，计划金额未超过当前策略的仓位限制。可记录后由用户自主执行。";
+
+      if (!reason || reason.length < 20 || !stopLoss || !takeProfit || !review) {
+        level = "warn";
+        title = "橙色警告：决策卡不完整";
+        message = "交易理由需至少 20 字，且止盈、止损、复查时间必须补齐。返回修改后再保存更利于复盘。";
+      }
+
+      if (amount > 120000) {
+        level = "warn";
+        title = "橙色警告：仓位接近上限";
+        message = "此交易后单标的仓位预计接近 25% 上限。可以返回降低金额，或确认执行并记录规则豁免原因。";
+      }
+
+      if (amount > 180000) {
+        level = "bad";
+        title = "红色阻断建议：仓位明显超限";
+        message = "此交易后单标的仓位预计超过上限 50% 以上，且策略层已处于预警区间。系统建议暂停，但用户仍可双重确认并记录原因。";
+      }
+
+      result.className = `decision-result ${level}`;
+      result.querySelector("h3").textContent = title;
+      result.querySelector("p").textContent = message;
+
+      const classMap = { ok: "pill-ok", warn: "pill-warn", bad: "pill-bad" };
+      status.className = `status-pill ${classMap[level]}`;
+      status.textContent = level === "ok" ? "通过" : level === "warn" ? "橙色警告" : "红色阻断";
+
+      checkRows.forEach((row, index) => {
+        const icon = row.querySelector(".check-icon");
+        const tag = row.querySelector(".tag");
+        const rowLevel = index === 1 && amount > 120000 ? level : index === 3 && (!stopLoss || !takeProfit || !review) ? "warn" : "ok";
+        icon.textContent = rowLevel === "ok" ? "✓" : "!";
+        icon.className = `check-icon ${rowLevel}`;
+        tag.textContent = rowLevel === "ok" ? "通过" : rowLevel === "warn" ? "警告" : "阻断";
+      });
+    }
+
+    function saveDecision() {
+      runDecisionCheck();
+      state.decisionSaved += 1;
+      const log = document.getElementById("decisionLog");
+      const asset = document.getElementById("decisionAsset").value;
+      const side = document.getElementById("decisionSide").value;
+      const status = document.getElementById("decisionStatus").textContent;
+      const row = document.createElement("div");
+      row.className = "timeline-row";
+      row.innerHTML = `
+        <time>刚刚</time>
+        <div><b>${escapeHtml(asset)} ${escapeHtml(side)}</b><small>系统结论：${escapeHtml(status)}。决策卡已保存到本地日志原型。</small></div>
+        <span class="tag">新增 ${state.decisionSaved}</span>
+      `;
+      log.prepend(row);
+    }
+
+    function forceDecision() {
+      const result = document.getElementById("decisionResult");
+      const status = document.getElementById("decisionStatus");
+      result.className = "decision-result bad";
+      result.querySelector("h3").textContent = "已进入强制确认流程";
+      result.querySelector("p").textContent = "正式产品会要求填写规则豁免原因并二次确认。该原因将永久写入决策日志，用于后续复盘。";
+      status.className = "status-pill pill-bad";
+      status.textContent = "需豁免原因";
+    }
+
+    document.querySelectorAll(".nav-button").forEach((button) => {
+      button.addEventListener("click", () => go(button.dataset.page));
+    });
+
+    document.querySelectorAll(".option-button").forEach((button) => {
+      button.addEventListener("click", () => selectOption(button));
+    });
+
+    document.querySelectorAll("[data-preset]").forEach((button) => {
+      button.addEventListener("click", () => applyPreset(button.dataset.preset));
+    });
+
+    document.getElementById("customChatSend").addEventListener("click", addCustomRule);
+    document.getElementById("customChatInput").addEventListener("keydown", (event) => {
+      if (event.key === "Enter") addCustomRule();
+    });
+
+    document.getElementById("resetDraft").addEventListener("click", resetDraft);
+    document.getElementById("costButton").addEventListener("click", toggleCost);
+    document.getElementById("runDecisionCheck").addEventListener("click", runDecisionCheck);
+    document.getElementById("saveDecision").addEventListener("click", saveDecision);
+    document.getElementById("forceDecision").addEventListener("click", forceDecision);
+
+    bindDynamicButtons();
+    updateStrategyViews();
+  </script>
+</body>
+</html>
