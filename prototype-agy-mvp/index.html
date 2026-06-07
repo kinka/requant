@@ -1,0 +1,4517 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>ReQuant 睿宽 - 个人量化决策与风险控制工作台</title>
+  <meta name="description" content="面向个人投资者的智能量化决策与策略跟踪平台。看清风险边界，建立决策纪律，自建策略，预期差分析。">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;700&family=Outfit:wght@400;600;700&display=swap" rel="stylesheet">
+  <style>
+    /* CSS Variables & Theme (Professional Securities PC Workstation Style - High Density & Restrained Dark Theme) */
+    :root {
+      --bg-terminal: #0a0c14;
+      --bg-sidebar: #0f1220;
+      --bg-panel: #141829;
+      --bg-panel-header: #1b2035;
+      --bg-card: #181d31;
+      --bg-input: #111528;
+      --bg-panel-hover: #1d2340;
+      --border-color: #242b47;
+      --border-color-active: #3b82f6;
+      --border-color-hover: #2d385c;
+      
+      --text-primary: #f8fafc;
+      --text-secondary: #94a3b8;
+      --text-muted: #64748b;
+      --text-bright: #ffffff;
+
+      --color-brand: #3b82f6;       /* ReQuant Interactive Blue */
+      --color-brand-hover: #60a5fa;
+      --color-brand-muted: #1e3a8a;
+      
+      /* A-Share Color Standard: RED is Up/Gain, GREEN is Down/Loss */
+      --color-up: #ef4444;          /* Crimson Rise */
+      --color-down: #10b981;        /* Emerald Fall */
+      --color-up-bg: rgba(239, 68, 68, 0.1);
+      --color-down-bg: rgba(16, 185, 129, 0.1);
+      
+      --color-warning: #f59e0b;     /* Level 2 Amber Caution */
+      --color-warning-bg: rgba(245, 158, 11, 0.08);
+      --color-danger: #f43f5e;      /* Level 3 Coral Stop */
+      --color-danger-bg: rgba(244, 63, 94, 0.1);
+      --color-safe: #10b981;        /* Level 1 Safe Green */
+      
+      --font-sans: 'Outfit', -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+      --font-mono: 'JetBrains Mono', Consolas, Monaco, monospace;
+      
+      --sidebar-width: 260px;
+      --header-height: 56px;
+      --transition-fast: 0.2s cubic-bezier(0.4, 0, 0.2, 1);
+    }
+
+    /* General Reset */
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      scrollbar-width: thin;
+      scrollbar-color: var(--border-color) var(--bg-terminal);
+    }
+
+    ::-webkit-scrollbar {
+      width: 6px;
+      height: 6px;
+    }
+    ::-webkit-scrollbar-track {
+      background: var(--bg-terminal);
+    }
+    ::-webkit-scrollbar-thumb {
+      background: var(--border-color);
+      border-radius: 3px;
+    }
+    ::-webkit-scrollbar-thumb:hover {
+      background: var(--text-muted);
+    }
+
+    body {
+      font-family: var(--font-sans);
+      background-color: var(--bg-terminal);
+      color: var(--text-primary);
+      overflow: hidden;
+      font-size: 13px;
+      line-height: 1.5;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    input, select, textarea, button {
+      font-family: inherit;
+      font-size: inherit;
+      color: inherit;
+      outline: none;
+    }
+
+    /* Global Layout Structure */
+    .app-container {
+      display: flex;
+      width: 100vw;
+      height: 100vh;
+      overflow: hidden;
+    }
+
+    /* Left Sidebar */
+    .sidebar {
+      width: var(--sidebar-width);
+      background-color: var(--bg-sidebar);
+      border-right: 1px solid var(--border-color);
+      display: flex;
+      flex-direction: column;
+      flex-shrink: 0;
+      z-index: 10;
+    }
+
+    .brand-section {
+      padding: 16px 20px;
+      border-bottom: 1px solid var(--border-color);
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+    }
+
+    .brand-logo-container {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .brand-logo-icon {
+      width: 24px;
+      height: 24px;
+      fill: var(--color-brand);
+    }
+
+    .brand-name {
+      font-size: 18px;
+      font-weight: 700;
+      letter-spacing: 0.5px;
+      background: linear-gradient(135deg, #ffffff 30%, var(--color-brand) 100%);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+    }
+
+    .brand-slogan {
+      font-size: 10px;
+      color: var(--text-muted);
+      letter-spacing: 0.2px;
+      text-transform: uppercase;
+    }
+
+    .navigation-menu {
+      flex-grow: 1;
+      padding: 16px 8px;
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+      overflow-y: auto;
+    }
+
+    .nav-item {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      padding: 10px 14px;
+      color: var(--text-secondary);
+      text-decoration: none;
+      border-radius: 6px;
+      cursor: pointer;
+      font-weight: 500;
+      transition: var(--transition-fast);
+      border: 1px solid transparent;
+    }
+
+    .nav-item:hover {
+      color: var(--text-primary);
+      background-color: var(--bg-panel-hover);
+      border-color: var(--border-color);
+    }
+
+    .nav-item.active {
+      color: var(--text-bright);
+      background-color: var(--color-brand-muted);
+      border-color: var(--color-brand);
+    }
+
+    .nav-item svg {
+      width: 16px;
+      height: 16px;
+      flex-shrink: 0;
+    }
+
+    .sidebar-footer {
+      padding: 16px;
+      border-top: 1px solid var(--border-color);
+      background-color: rgba(10, 12, 20, 0.5);
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .status-badge {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      font-size: 11px;
+      color: var(--text-secondary);
+    }
+
+    .dot {
+      width: 6px;
+      height: 6px;
+      border-radius: 50%;
+      background-color: var(--color-safe);
+      box-shadow: 0 0 8px var(--color-safe);
+    }
+
+    .boundary-tag {
+      font-size: 10px;
+      color: var(--text-muted);
+      border: 1px solid var(--border-color);
+      padding: 4px 8px;
+      border-radius: 4px;
+      background-color: var(--bg-terminal);
+      line-height: 1.3;
+    }
+
+    /* Main Workspace Area */
+    .workspace {
+      flex-grow: 1;
+      display: flex;
+      flex-direction: column;
+      height: 100vh;
+      overflow: hidden;
+      background-color: var(--bg-terminal);
+    }
+
+    /* Top Global Workspace Header */
+    .workspace-header {
+      height: var(--header-height);
+      background-color: var(--bg-sidebar);
+      border-bottom: 1px solid var(--border-color);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 0 24px;
+      flex-shrink: 0;
+    }
+
+    .header-title-area {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+
+    .header-title {
+      font-size: 15px;
+      font-weight: 600;
+      color: var(--text-bright);
+    }
+
+    .global-stats-bar {
+      display: flex;
+      align-items: center;
+      gap: 24px;
+    }
+
+    .stat-widget {
+      display: flex;
+      flex-direction: column;
+      align-items: flex-end;
+      gap: 2px;
+    }
+
+    .stat-widget-label {
+      font-size: 10px;
+      color: var(--text-secondary);
+      text-transform: uppercase;
+      letter-spacing: 0.3px;
+    }
+
+    .stat-widget-value {
+      font-size: 13px;
+      font-family: var(--font-mono);
+      font-weight: 700;
+    }
+
+    .stat-widget-value.up {
+      color: var(--color-up);
+    }
+    .stat-widget-value.down {
+      color: var(--color-down);
+    }
+
+    .reset-button {
+      padding: 6px 12px;
+      background-color: var(--bg-panel);
+      border: 1px solid var(--border-color);
+      border-radius: 4px;
+      font-size: 11px;
+      color: var(--text-secondary);
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      transition: var(--transition-fast);
+    }
+
+    .reset-button:hover {
+      border-color: var(--text-muted);
+      color: var(--text-primary);
+    }
+
+    /* Page Content Router Viewport */
+    .page-viewport {
+      flex-grow: 1;
+      overflow: hidden;
+      position: relative;
+    }
+
+    .page {
+      position: absolute;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 100%;
+      opacity: 0;
+      pointer-events: none;
+      visibility: hidden;
+      display: flex;
+      flex-direction: column;
+      overflow-y: auto;
+      padding: 24px;
+      gap: 24px;
+      transition: opacity var(--transition-fast), visibility var(--transition-fast);
+    }
+
+    .page.active {
+      opacity: 1;
+      pointer-events: auto;
+      visibility: visible;
+      z-index: 1;
+    }
+
+    /* Grid Framework and Reusable Components */
+    .grid-2col-70-30 {
+      display: grid;
+      grid-template-columns: 7fr 3fr;
+      gap: 24px;
+      align-items: start;
+    }
+
+    .grid-2col-60-40 {
+      display: grid;
+      grid-template-columns: 6fr 4fr;
+      gap: 24px;
+      align-items: start;
+    }
+
+    .grid-2col-50-50 {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 24px;
+      align-items: start;
+    }
+
+    .grid-4col-equal {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 20px;
+    }
+
+    .panel-card {
+      background-color: var(--bg-panel);
+      border: 1px solid var(--border-color);
+      border-radius: 8px;
+      overflow: hidden;
+      display: flex;
+      flex-direction: column;
+    }
+
+    .panel-header {
+      padding: 12px 18px;
+      background-color: var(--bg-panel-header);
+      border-bottom: 1px solid var(--border-color);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+
+    .panel-header-title {
+      font-size: 13px;
+      font-weight: 600;
+      color: var(--text-bright);
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .panel-header-subtitle {
+      font-size: 11px;
+      color: var(--text-muted);
+    }
+
+    .panel-body {
+      padding: 18px;
+      flex-grow: 1;
+      display: flex;
+      flex-direction: column;
+      gap: 16px;
+    }
+
+    /* Stat Card (Standard overview box) */
+    .overview-stat-card {
+      background-color: var(--bg-card);
+      border: 1px solid var(--border-color);
+      border-radius: 8px;
+      padding: 16px;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      position: relative;
+    }
+
+    .overview-stat-title {
+      font-size: 11px;
+      color: var(--text-secondary);
+      text-transform: uppercase;
+      letter-spacing: 0.3px;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .overview-stat-value {
+      font-size: 22px;
+      font-family: var(--font-mono);
+      font-weight: 700;
+      color: var(--text-bright);
+    }
+
+    .overview-stat-sub {
+      font-size: 11px;
+      color: var(--text-muted);
+      display: flex;
+      align-items: center;
+      gap: 4px;
+    }
+
+    .overview-stat-sub .up-val {
+      color: var(--color-up);
+      font-weight: 600;
+    }
+    .overview-stat-sub .down-val {
+      color: var(--color-down);
+      font-weight: 600;
+    }
+
+    /* Financial Tables design */
+    .table-container {
+      width: 100%;
+      overflow-x: auto;
+    }
+
+    .terminal-table {
+      width: 100%;
+      border-collapse: collapse;
+      text-align: left;
+      font-size: 12px;
+    }
+
+    .terminal-table th {
+      background-color: rgba(15, 18, 32, 0.5);
+      color: var(--text-secondary);
+      font-weight: 600;
+      padding: 8px 12px;
+      border-bottom: 1px solid var(--border-color);
+      text-transform: uppercase;
+      font-size: 11px;
+      letter-spacing: 0.3px;
+    }
+
+    .terminal-table td {
+      padding: 10px 12px;
+      border-bottom: 1px solid rgba(36, 43, 71, 0.5);
+      color: var(--text-primary);
+      vertical-align: middle;
+    }
+
+    .terminal-table tr:hover td {
+      background-color: rgba(36, 43, 71, 0.3);
+    }
+
+    .terminal-table td.up {
+      color: var(--color-up);
+      font-family: var(--font-mono);
+      font-weight: 600;
+    }
+    .terminal-table td.down {
+      color: var(--color-down);
+      font-family: var(--font-mono);
+      font-weight: 600;
+    }
+    .terminal-table td.mono {
+      font-family: var(--font-mono);
+    }
+
+    .cell-badge {
+      display: inline-block;
+      padding: 2px 6px;
+      border-radius: 4px;
+      font-size: 10px;
+      font-weight: 600;
+    }
+
+    .cell-badge.plan-badge {
+      background-color: rgba(59, 130, 246, 0.15);
+      color: var(--color-brand);
+      border: 1px solid rgba(59, 130, 246, 0.3);
+    }
+
+    .cell-badge.unplan-badge {
+      background-color: rgba(245, 158, 11, 0.15);
+      color: var(--color-warning);
+      border: 1px solid rgba(245, 158, 11, 0.3);
+    }
+
+    /* Page 1: Overview Specifics */
+    .risk-scoring-panel {
+      display: flex;
+      align-items: center;
+      gap: 16px;
+      padding: 8px 0;
+    }
+
+    .risk-dial-container {
+      position: relative;
+      width: 72px;
+      height: 72px;
+    }
+
+    .risk-score-text {
+      position: absolute;
+      top: 50%;
+      left: 50%;
+      transform: translate(-50%, -50%);
+      font-family: var(--font-mono);
+      font-size: 18px;
+      font-weight: 700;
+      color: var(--text-bright);
+    }
+
+    .risk-scoring-desc {
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+    }
+
+    .risk-status-text {
+      font-size: 13px;
+      font-weight: 600;
+      color: var(--color-safe);
+    }
+
+    .risk-status-text.caution {
+      color: var(--color-warning);
+    }
+
+    .risk-status-text.block {
+      color: var(--color-danger);
+    }
+
+    .alerts-list {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .alert-card {
+      border-left: 3px solid transparent;
+      padding: 10px 14px;
+      border-radius: 0 4px 4px 0;
+      font-size: 11.5px;
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+      line-height: 1.4;
+    }
+
+    .alert-card.l1 {
+      border-color: var(--color-brand);
+      background-color: rgba(59, 130, 246, 0.05);
+    }
+
+    .alert-card.l2 {
+      border-color: var(--color-warning);
+      background-color: rgba(245, 158, 11, 0.05);
+    }
+
+    .alert-card.l3 {
+      border-color: var(--color-danger);
+      background-color: rgba(244, 63, 94, 0.05);
+    }
+
+    .alert-card-title {
+      font-weight: 700;
+      color: var(--text-bright);
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .alert-card-time {
+      font-size: 9.5px;
+      color: var(--text-muted);
+      align-self: flex-end;
+    }
+
+    /* Page 2: Chat Strategy Builder Specifics */
+    .chat-assistant-container {
+      display: flex;
+      flex-direction: column;
+      height: 600px;
+      background-color: var(--bg-card);
+      border-radius: 8px;
+      border: 1px solid var(--border-color);
+      overflow: hidden;
+    }
+
+    .chat-messages {
+      flex-grow: 1;
+      padding: 16px;
+      overflow-y: auto;
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+    }
+
+    .chat-bubble {
+      max-width: 85%;
+      padding: 12px 14px;
+      border-radius: 8px;
+      line-height: 1.5;
+      font-size: 12px;
+    }
+
+    .chat-bubble.assistant {
+      align-self: flex-start;
+      background-color: var(--bg-panel);
+      color: var(--text-primary);
+      border: 1px solid var(--border-color);
+    }
+
+    .chat-bubble.user {
+      align-self: flex-end;
+      background-color: var(--color-brand-muted);
+      color: var(--text-bright);
+      border: 1px solid var(--color-brand);
+    }
+
+    .chat-options-group {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-top: 8px;
+    }
+
+    .chat-option-btn {
+      background-color: var(--bg-input);
+      border: 1px solid var(--border-color);
+      padding: 6px 12px;
+      border-radius: 16px;
+      font-size: 11px;
+      cursor: pointer;
+      transition: var(--transition-fast);
+      color: var(--text-secondary);
+    }
+
+    .chat-option-btn:hover {
+      border-color: var(--color-brand);
+      color: var(--text-bright);
+      background-color: var(--bg-panel-hover);
+    }
+
+    .chat-input-area {
+      padding: 12px;
+      border-top: 1px solid var(--border-color);
+      background-color: var(--bg-panel);
+      display: flex;
+      gap: 8px;
+    }
+
+    .chat-text-input {
+      flex-grow: 1;
+      background-color: var(--bg-input);
+      border: 1px solid var(--border-color);
+      padding: 8px 12px;
+      border-radius: 6px;
+      color: var(--text-primary);
+      font-size: 12px;
+    }
+
+    .chat-text-input:focus {
+      border-color: var(--color-brand);
+    }
+
+    .chat-send-btn {
+      background-color: var(--color-brand);
+      color: var(--text-bright);
+      border: none;
+      padding: 8px 16px;
+      border-radius: 6px;
+      font-weight: 600;
+      cursor: pointer;
+      font-size: 12px;
+      transition: var(--transition-fast);
+    }
+
+    .chat-send-btn:hover {
+      background-color: var(--color-brand-hover);
+    }
+
+    /* Structured Parameters Card */
+    .strategy-param-card {
+      background-color: var(--bg-card);
+      border: 1px solid var(--color-brand);
+      box-shadow: 0 0 15px rgba(59, 130, 246, 0.1);
+      border-radius: 8px;
+      padding: 18px;
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+    }
+
+    .form-row {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+
+    .form-row-2col {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 16px;
+    }
+
+    .form-label {
+      font-size: 11px;
+      color: var(--text-secondary);
+      font-weight: 600;
+      text-transform: uppercase;
+      letter-spacing: 0.2px;
+    }
+
+    .form-input {
+      background-color: var(--bg-input);
+      border: 1px solid var(--border-color);
+      padding: 8px 12px;
+      border-radius: 4px;
+      color: var(--text-primary);
+      font-size: 12px;
+      transition: var(--transition-fast);
+    }
+
+    .form-input:focus {
+      border-color: var(--color-brand);
+    }
+
+    .form-checkbox-row {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      padding: 4px 0;
+    }
+
+    .form-checkbox {
+      appearance: none;
+      width: 14px;
+      height: 14px;
+      border: 1px solid var(--border-color);
+      background-color: var(--bg-input);
+      border-radius: 3px;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .form-checkbox:checked {
+      background-color: var(--color-brand);
+      border-color: var(--color-brand);
+    }
+
+    .form-checkbox:checked::after {
+      content: '✓';
+      font-size: 10px;
+      color: white;
+      font-weight: bold;
+    }
+
+    .checkbox-label {
+      font-size: 12px;
+      color: var(--text-primary);
+      cursor: pointer;
+    }
+
+    .action-btn-primary {
+      background: linear-gradient(135deg, var(--color-brand) 0%, #1d4ed8 100%);
+      color: var(--text-bright);
+      border: none;
+      padding: 10px 18px;
+      border-radius: 6px;
+      font-weight: 600;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      box-shadow: 0 4px 10px rgba(59, 130, 246, 0.2);
+      transition: var(--transition-fast);
+    }
+
+    .action-btn-primary:hover {
+      transform: translateY(-1px);
+      box-shadow: 0 6px 15px rgba(59, 130, 246, 0.3);
+    }
+
+    .action-btn-secondary {
+      background-color: var(--bg-panel-header);
+      border: 1px solid var(--border-color);
+      color: var(--text-primary);
+      padding: 10px 18px;
+      border-radius: 6px;
+      font-weight: 600;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      transition: var(--transition-fast);
+    }
+
+    .action-btn-secondary:hover {
+      background-color: var(--bg-panel-hover);
+      border-color: var(--text-muted);
+    }
+
+    /* Backtest Running Console */
+    .backtest-console {
+      background-color: #05070a;
+      border: 1px solid #1f2438;
+      border-radius: 6px;
+      padding: 12px;
+      font-family: var(--font-mono);
+      font-size: 11px;
+      color: #38bdf8;
+      height: 120px;
+      overflow-y: auto;
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+    }
+
+    .backtest-metrics-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 12px;
+    }
+
+    .backtest-metric-box {
+      background-color: rgba(10, 12, 20, 0.4);
+      border: 1px solid var(--border-color);
+      border-radius: 4px;
+      padding: 10px;
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+    }
+
+    .backtest-metric-title {
+      font-size: 10px;
+      color: var(--text-secondary);
+    }
+
+    .backtest-metric-value {
+      font-size: 14px;
+      font-family: var(--font-mono);
+      font-weight: 700;
+    }
+
+    .backtest-metric-value.highlight-up {
+      color: var(--color-up);
+    }
+
+    .backtest-metric-value.highlight-down {
+      color: var(--color-down);
+    }
+
+    /* Page 3: Virtual Strategy Account Specifics */
+    .account-summary-header {
+      background-color: var(--bg-panel);
+      border: 1px solid var(--border-color);
+      border-radius: 8px;
+      padding: 16px 20px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+
+    .account-selector-row {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+
+    .account-meta-stats {
+      display: flex;
+      align-items: center;
+      gap: 32px;
+    }
+
+    .meta-stat-item {
+      display: flex;
+      flex-direction: column;
+      gap: 2px;
+    }
+
+    .meta-stat-label {
+      font-size: 10px;
+      color: var(--text-secondary);
+    }
+
+    .meta-stat-val {
+      font-size: 15px;
+      font-family: var(--font-mono);
+      font-weight: 700;
+      color: var(--text-bright);
+    }
+
+    /* Deviation Monitor Box */
+    .deviation-card {
+      background-color: rgba(245, 158, 11, 0.03);
+      border: 1px solid var(--border-color);
+      border-radius: 6px;
+      padding: 14px;
+    }
+
+    .deviation-bar-outer {
+      height: 10px;
+      background-color: var(--bg-input);
+      border-radius: 5px;
+      overflow: hidden;
+      margin: 8px 0;
+      display: flex;
+    }
+
+    .deviation-bar-match {
+      height: 100%;
+      background-color: var(--color-brand);
+      width: 78%;
+      transition: width 0.5s ease;
+    }
+
+    .deviation-bar-diff {
+      height: 100%;
+      background-color: var(--color-warning);
+      width: 22%;
+      transition: width 0.5s ease;
+    }
+
+    .signal-suggestion-box {
+      border: 1px dashed var(--color-brand);
+      background-color: rgba(59, 130, 246, 0.04);
+      border-radius: 6px;
+      padding: 14px;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    /* Page 4: Expected Difference Analysis */
+    .expectation-gap-banner {
+      background: linear-gradient(135deg, rgba(27, 32, 53, 0.8) 0%, rgba(15, 18, 32, 0.8) 100%);
+      border: 1px solid var(--border-color);
+      border-radius: 8px;
+      padding: 16px 20px;
+      display: flex;
+      align-items: center;
+      gap: 16px;
+    }
+
+    .eg-news-list {
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+      max-height: 580px;
+      overflow-y: auto;
+      padding-right: 4px;
+    }
+
+    .eg-news-card {
+      background-color: var(--bg-card);
+      border: 1px solid var(--border-color);
+      border-radius: 6px;
+      padding: 12px 14px;
+      cursor: pointer;
+      transition: var(--transition-fast);
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .eg-news-card:hover {
+      border-color: var(--border-color-active);
+      transform: translateX(2px);
+    }
+
+    .eg-news-card.selected {
+      border-color: var(--color-brand);
+      background-color: var(--bg-panel-hover);
+      box-shadow: inset 3px 0 0 var(--color-brand);
+    }
+
+    .eg-badge {
+      display: inline-block;
+      padding: 2px 6px;
+      border-radius: 3px;
+      font-size: 9.5px;
+      font-weight: 700;
+      text-transform: uppercase;
+    }
+
+    .eg-badge.extreme-up {
+      background-color: rgba(239, 68, 68, 0.15);
+      color: var(--color-up);
+      border: 1px solid rgba(239, 68, 68, 0.3);
+    }
+
+    .eg-badge.high-risk-down {
+      background-color: rgba(244, 63, 94, 0.15);
+      color: var(--color-danger);
+      border: 1px solid rgba(244, 63, 94, 0.3);
+    }
+
+    .eg-badge.low-risk-up {
+      background-color: rgba(59, 130, 246, 0.15);
+      color: var(--color-brand);
+      border: 1px solid rgba(59, 130, 246, 0.3);
+    }
+
+    .eg-badge.under-price {
+      background-color: rgba(245, 158, 11, 0.15);
+      color: var(--color-warning);
+      border: 1px solid rgba(245, 158, 11, 0.3);
+    }
+
+    .eg-news-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: start;
+      gap: 8px;
+    }
+
+    .eg-news-title {
+      font-weight: 600;
+      color: var(--text-bright);
+      font-size: 12px;
+      line-height: 1.3;
+    }
+
+    .eg-news-meta {
+      display: flex;
+      justify-content: space-between;
+      font-size: 10px;
+      color: var(--text-muted);
+    }
+
+    .eg-detail-table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 12px;
+    }
+
+    .eg-detail-table th, .eg-detail-table td {
+      padding: 10px;
+      border-bottom: 1px solid var(--border-color);
+      text-align: left;
+    }
+
+    .eg-detail-table th {
+      color: var(--text-secondary);
+      font-weight: 500;
+      background-color: rgba(10, 12, 20, 0.2);
+    }
+
+    .eg-diagnostic-alert {
+      background-color: rgba(244, 63, 94, 0.05);
+      border: 1px solid rgba(244, 63, 94, 0.2);
+      border-radius: 6px;
+      padding: 12px 14px;
+      display: flex;
+      align-items: flex-start;
+      gap: 10px;
+    }
+
+    .eg-diagnostic-alert.success {
+      background-color: rgba(16, 185, 129, 0.05);
+      border-color: rgba(16, 185, 129, 0.2);
+    }
+
+    /* Page 5: Pre-trade Decision Card Specifics */
+    .discipline-checklist-box {
+      border: 1px solid var(--border-color);
+      background-color: var(--bg-card);
+      border-radius: 6px;
+      padding: 16px;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+
+    .compliance-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 8px 12px;
+      background-color: rgba(10, 12, 20, 0.2);
+      border: 1px solid var(--border-color);
+      border-radius: 4px;
+    }
+
+    .compliance-label {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .compliance-status {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      font-weight: 600;
+    }
+
+    .compliance-status.pass {
+      color: var(--color-safe);
+    }
+
+    .compliance-status.warning {
+      color: var(--color-warning);
+    }
+
+    .compliance-status.block {
+      color: var(--color-danger);
+    }
+
+    /* Page 6: Order Draft View */
+    .boundary-notice-block {
+      background-color: var(--color-warning-bg);
+      border: 1px solid rgba(245, 158, 11, 0.2);
+      border-radius: 8px;
+      padding: 14px 18px;
+      font-size: 11.5px;
+      line-height: 1.5;
+      color: var(--color-warning);
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+
+    .boundary-notice-title {
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.3px;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    /* Page 7: Post-trade Review */
+    .monthly-scorecard {
+      background: radial-gradient(circle at top right, rgba(59, 130, 246, 0.1) 0%, rgba(10, 12, 20, 0.6) 100%);
+      border: 1px solid var(--border-color);
+      border-radius: 8px;
+      padding: 20px;
+      display: flex;
+      flex-direction: column;
+      gap: 16px;
+      align-items: center;
+      text-align: center;
+    }
+
+    .score-circle-container {
+      position: relative;
+      width: 110px;
+      height: 110px;
+    }
+
+    .score-value-text {
+      position: absolute;
+      top: 50%;
+      left: 50%;
+      transform: translate(-50%, -50%);
+      font-size: 32px;
+      font-family: var(--font-mono);
+      font-weight: 700;
+      color: var(--text-bright);
+    }
+
+    .score-grade {
+      font-size: 11px;
+      color: var(--color-brand);
+      text-transform: uppercase;
+      font-weight: 700;
+      letter-spacing: 1px;
+      margin-top: 4px;
+    }
+
+    .score-details-list {
+      width: 100%;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .score-detail-row {
+      display: flex;
+      justify-content: space-between;
+      font-size: 12px;
+      padding: 6px 0;
+      border-bottom: 1px dashed var(--border-color);
+    }
+
+    .score-detail-label {
+      color: var(--text-secondary);
+    }
+
+    .score-detail-val {
+      font-family: var(--font-mono);
+      font-weight: 600;
+      color: var(--text-primary);
+    }
+
+    /* Overlay Modal dialog */
+    .modal-overlay {
+      position: fixed;
+      top: 0;
+      left: 0;
+      width: 100vw;
+      height: 100vh;
+      background-color: rgba(5, 7, 12, 0.85);
+      backdrop-filter: blur(4px);
+      z-index: 100;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      opacity: 0;
+      pointer-events: none;
+      visibility: hidden;
+      transition: opacity var(--transition-fast);
+    }
+
+    .modal-overlay.active {
+      opacity: 1;
+      pointer-events: auto;
+      visibility: visible;
+    }
+
+    .modal-container {
+      width: 500px;
+      background-color: var(--bg-panel);
+      border: 1px solid var(--border-color-active);
+      box-shadow: 0 0 30px rgba(59, 130, 246, 0.25);
+      border-radius: 10px;
+      overflow: hidden;
+      display: flex;
+      flex-direction: column;
+      transform: scale(0.95);
+      transition: transform var(--transition-fast);
+    }
+
+    .modal-overlay.active .modal-container {
+      transform: scale(1);
+    }
+
+    .modal-header {
+      padding: 16px 20px;
+      background-color: var(--bg-panel-header);
+      border-bottom: 1px solid var(--border-color);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+
+    .modal-title {
+      font-size: 14px;
+      font-weight: 700;
+      color: var(--text-bright);
+    }
+
+    .modal-body {
+      padding: 20px;
+      display: flex;
+      flex-direction: column;
+      gap: 16px;
+    }
+
+    .modal-footer {
+      padding: 12px 20px;
+      background-color: rgba(15, 18, 32, 0.5);
+      border-top: 1px solid var(--border-color);
+      display: flex;
+      justify-content: flex-end;
+      gap: 12px;
+    }
+
+    .execution-logger {
+      background-color: #05070a;
+      border: 1px solid #1f2438;
+      border-radius: 6px;
+      padding: 14px;
+      font-family: var(--font-mono);
+      font-size: 11.5px;
+      color: #10b981;
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+      height: 180px;
+      overflow-y: auto;
+    }
+
+    .execution-step {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    /* Toast Notification system */
+    .toast-container {
+      position: fixed;
+      bottom: 24px;
+      right: 24px;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      z-index: 1000;
+    }
+
+    .toast {
+      background-color: var(--bg-panel-header);
+      border: 1px solid var(--border-color-active);
+      box-shadow: 0 10px 25px rgba(0, 0, 0, 0.5);
+      border-radius: 6px;
+      padding: 12px 18px;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      transform: translateY(20px);
+      opacity: 0;
+      transition: transform 0.3s cubic-bezier(0.175, 0.885, 0.32, 1.275), opacity 0.3s ease;
+      font-size: 12px;
+      color: var(--text-bright);
+    }
+
+    .toast.active {
+      transform: translateY(0);
+      opacity: 1;
+    }
+
+    .toast-icon {
+      flex-shrink: 0;
+      width: 16px;
+      height: 16px;
+    }
+
+    .toast-success {
+      border-color: var(--color-safe);
+    }
+    .toast-success .toast-icon {
+      fill: var(--color-safe);
+    }
+
+    .toast-warning {
+      border-color: var(--color-warning);
+    }
+    .toast-warning .toast-icon {
+      fill: var(--color-warning);
+    }
+
+    /* Custom visual effects */
+    .chart-tooltip-overlay {
+      position: absolute;
+      background-color: var(--bg-panel-header);
+      border: 1px solid var(--border-color);
+      padding: 8px 12px;
+      border-radius: 4px;
+      font-size: 11px;
+      font-family: var(--font-mono);
+      pointer-events: none;
+      display: none;
+      z-index: 20;
+      box-shadow: 0 4px 12px rgba(0, 0, 0, 0.5);
+    }
+
+    .svg-chart-interactive {
+      cursor: crosshair;
+    }
+    
+    .spinner {
+      border: 2px solid rgba(255, 255, 255, 0.1);
+      width: 16px;
+      height: 16px;
+      border-radius: 50%;
+      border-left-color: var(--text-bright);
+      animation: spin 1s linear infinite;
+    }
+
+    @keyframes spin {
+      0% { transform: rotate(0deg); }
+      100% { transform: rotate(360deg); }
+    }
+
+    /* Micro-animations */
+    @keyframes pulse-border {
+      0% { box-shadow: 0 0 0 0 rgba(59, 130, 246, 0.4); }
+      70% { box-shadow: 0 0 0 10px rgba(59, 130, 246, 0); }
+      100% { box-shadow: 0 0 0 0 rgba(59, 130, 246, 0); }
+    }
+
+    .pulse-brand {
+      animation: pulse-border 2s infinite;
+    }
+
+    /* Form and selection tweaks */
+    .custom-select {
+      background-color: var(--bg-input);
+      border: 1px solid var(--border-color);
+      border-radius: 4px;
+      padding: 6px 12px;
+      color: var(--text-primary);
+      cursor: pointer;
+      font-size: 12px;
+    }
+
+    .custom-select:focus {
+      border-color: var(--color-brand);
+    }
+  </style>
+</head>
+<body>
+
+  <div class="app-container">
+    
+    <!-- Sidebar Navigation -->
+    <aside class="sidebar">
+      <div class="brand-section">
+        <div class="brand-logo-container">
+          <!-- Stylized ReQuant RQ Wave logo -->
+          <svg class="brand-logo-icon" viewBox="0 0 24 24">
+            <path d="M12,2A10,10,0,0,0,2,12a9.89,9.89,0,0,0,2.26,6.33l-2,2a1,1,0,0,0,.71,1.71h5a1,1,0,0,0,1-1V16a1,1,0,0,0-1.71-.71l-1.45,1.45A7.92,7.92,0,1,1,12,20a1,1,0,0,0,0,2,10,10,0,0,0,0-20Zm3,11a3,3,0,1,0-3-3A3,3,0,0,0,15,13Zm0-4a1,1,0,1,1-1,1A1,1,0,0,1,15,9Z"/>
+          </svg>
+          <span class="brand-name">ReQuant 睿宽</span>
+        </div>
+        <span class="brand-slogan">重新量化投资决策</span>
+      </div>
+
+      <nav class="navigation-menu">
+        <div class="nav-item active" data-target="page-overview">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <rect x="3" y="3" width="7" height="9"></rect>
+            <rect x="14" y="3" width="7" height="5"></rect>
+            <rect x="14" y="12" width="7" height="9"></rect>
+            <rect x="3" y="16" width="7" height="5"></rect>
+          </svg>
+          <span>总览工作台</span>
+        </div>
+
+        <div class="nav-item" data-target="page-chat-builder">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"></path>
+          </svg>
+          <span>智能对话自建策略</span>
+        </div>
+
+        <div class="nav-item" data-target="page-virtual-account" id="nav-virtual-account">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <rect x="2" y="7" width="20" height="14" rx="2" ry="2"></rect>
+            <path d="M16 21V5a2 2 0 0 0-2-2h-4a2 2 0 0 0-2 2v16"></path>
+          </svg>
+          <span>策略虚拟账户</span>
+        </div>
+
+        <div class="nav-item" data-target="page-expectation-gap">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M23 6l-9.5 9.5-5-5L1 18"></path>
+            <polyline points="17 6 23 6 23 12"></polyline>
+          </svg>
+          <span>预期差深度分析</span>
+        </div>
+
+        <div class="nav-item" data-target="page-decision-card" id="nav-decision-card">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"></path>
+            <polyline points="14 2 14 8 20 8"></polyline>
+            <line x1="16" y1="13" x2="8" y2="13"></line>
+            <line x1="16" y1="17" x2="8" y2="17"></line>
+            <polyline points="10 9 9 9 8 9"></polyline>
+          </svg>
+          <span>交易前决策卡</span>
+        </div>
+
+        <div class="nav-item" data-target="page-order-draft" id="nav-order-draft">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <circle cx="9" cy="21" r="1"></circle>
+            <circle cx="20" cy="21" r="1"></circle>
+            <path d="M1 1h4l2.68 13.39a2 2 0 0 0 2 1.61h9.72a2 2 0 0 0 2-1.61L23 6H6"></path>
+          </svg>
+          <span>订单确认草稿</span>
+        </div>
+
+        <div class="nav-item" data-target="page-post-trade">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M12 20h9"></path>
+            <path d="M16.5 3.5a2.121 2.121 0 0 1 3 3L7 19l-4 1 1-4L16.5 3.5z"></path>
+          </svg>
+          <span>投资执行复盘</span>
+        </div>
+      </nav>
+
+      <div class="sidebar-footer">
+        <div class="status-badge">
+          <span class="dot"></span>
+          <span>策略模型运行中</span>
+        </div>
+        <div class="boundary-tag">
+          <strong>ReQuant 睿宽边界</strong><br>
+          • 仅采用自建/自配策略<br>
+          • 独立于外部投顾推荐
+        </div>
+      </div>
+    </aside>
+
+    <!-- Main Workspace -->
+    <main class="workspace">
+      
+      <!-- Top Global Header Bar -->
+      <header class="workspace-header">
+        <div class="header-title-area">
+          <span class="header-title" id="global-page-title">总览工作台</span>
+        </div>
+
+        <div class="global-stats-bar">
+          <div class="stat-widget">
+            <span class="stat-widget-label">全账户模拟权益 (CNY)</span>
+            <span class="stat-widget-value" id="global-equity-val">¥1,248,500.00</span>
+          </div>
+          <div class="stat-widget">
+            <span class="stat-widget-label">今日变动</span>
+            <span class="stat-widget-value up" id="global-daily-pnl">+¥7,920.00 (+0.64%)</span>
+          </div>
+          <div class="stat-widget">
+            <span class="stat-widget-label">策略权益仓位</span>
+            <span class="stat-widget-value" id="global-position-val">55.8%</span>
+          </div>
+          <div class="stat-widget">
+            <span class="stat-widget-label">风控评级</span>
+            <span class="stat-widget-value" id="global-risk-rating" style="color: var(--color-safe);">安全 (88)</span>
+          </div>
+          <div class="stat-widget">
+            <span class="stat-widget-label">数据源模式</span>
+            <span class="stat-widget-value" id="global-data-source">本地CSV + 备份</span>
+          </div>
+          <button class="reset-button" id="btn-reset-data">
+            <svg style="width:12px;height:12px;" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+              <path d="M23 4v6h-6M1 20v-6h6M3.51 9a9 9 0 0 1 14.85-3.36L23 10M1 14l4.64 4.36A9 9 0 0 0 20.49 15"></path>
+            </svg>
+            <span>重置模拟环境</span>
+          </button>
+        </div>
+      </header>
+
+      <!-- Prominent Mock/Demo Regulatory Disclaimer -->
+      <div class="global-disclaimer-banner" style="background: rgba(245, 158, 11, 0.1); border: 1px solid rgba(245, 158, 11, 0.25); border-left: 4px solid #f59e0b; padding: 12px 20px; font-size: 12.5px; color: #f59e0b; display: flex; align-items: center; gap: 12px; margin: 15px 30px 0 30px; border-radius: 6px;">
+        <svg width="18" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="flex-shrink: 0;">
+          <path d="M10.29 3.86L1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0z"></path>
+          <line x1="12" y1="9" x2="12" y2="13"></line>
+          <line x1="12" y1="17" x2="12.01" y2="17"></line>
+        </svg>
+        <div>
+          <strong>免责与演示声明：</strong> 本页面展示的所有策略运行、风控决策、预期差数值、虚拟账户仓位、订单草稿及偏离监控指标，<strong>均为沙盒 Mock / 离线回测概念演示，非真实交易，亦不构成任何投资或收益建议。</strong> ReQuant 纯自主运行，完全隔离外部推荐，不提供实质投顾服务。
+        </div>
+      </div>
+
+      <!-- Viewport containing Page content -->
+      <div class="page-viewport">
+
+        <!-- ======================================= -->
+        <!-- SECTION 1: OVERVIEW PAGE -->
+        <!-- ======================================= -->
+        <section class="page active" id="page-overview">
+          
+          <div class="grid-4col-equal">
+            <!-- Stat Box 1 -->
+            <div class="overview-stat-card">
+              <div class="overview-stat-title">
+                <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="2" y="2" width="20" height="20" rx="5" ry="5"></rect><path d="M16 11.37A4 4 0 1 1 12.63 8 4 4 0 0 1 16 11.37z"></path><line x1="17.5" y1="6.5" x2="17.51" y2="6.5"></line></svg>
+                <span>账户总资产</span>
+              </div>
+              <div class="overview-stat-value" id="ov-total-assets">¥1,248,500.00</div>
+              <div class="overview-stat-sub">
+                <span>今日变动</span>
+                <span class="up-val" id="ov-daily-pnl">+¥7,920.00 (+0.64%)</span>
+              </div>
+            </div>
+
+            <!-- Stat Box 2 -->
+            <div class="overview-stat-card">
+              <div class="overview-stat-title">
+                <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21.21 15.89A10 10 0 1 1 8 2.83"></path><path d="M22 12A10 10 0 0 0 12 2v10z"></path></svg>
+                <span>策略组合权益仓位</span>
+              </div>
+              <div class="overview-stat-value" id="ov-position">55.8%</div>
+              <div class="overview-stat-sub">
+                <span id="ov-cash-ratio">持仓股票 ¥696,500.00 / 现金 ¥551,320.00</span>
+              </div>
+            </div>
+
+            <!-- Stat Box 3 -->
+            <div class="overview-stat-card">
+              <div class="overview-stat-title">
+                <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M10.29 3.86L1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0z"></path></svg>
+                <span>历史最大组合回撤</span>
+              </div>
+              <div class="overview-stat-value" style="color: var(--text-bright);">4.28%</div>
+              <div class="overview-stat-sub">
+                <span>风控预警硬上限 15.00%</span>
+              </div>
+            </div>
+
+            <!-- Stat Box 4 -->
+            <div class="overview-stat-card">
+              <div class="overview-stat-title">
+                <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"></path></svg>
+                <span>组合风控纪律得分</span>
+              </div>
+              <div class="overview-stat-value" style="color: var(--color-safe);">88 / 100</div>
+              <div class="overview-stat-sub">
+                <span>连续 14 个交易日无违规加仓</span>
+              </div>
+            </div>
+          </div>
+
+          <div class="grid-2col-70-30">
+            <!-- Left Side Area -->
+            <div style="display: flex; flex-direction: column; gap: 24px;">
+              
+              <!-- Core Equity Chart -->
+              <div class="panel-card">
+                <div class="panel-header">
+                  <div class="panel-header-title">
+                    <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="18" y1="20" x2="18" y2="10"></line><line x1="12" y1="20" x2="12" y2="4"></line><line x1="6" y1="20" x2="6" y2="14"></line></svg>
+                    <span>全账户权益增长曲线 (近100个交易日)</span>
+                  </div>
+                  <span class="panel-header-subtitle">白线：ReQuant 组合净值 | 灰线：沪深300指数</span>
+                </div>
+                <div class="panel-body" style="padding: 10px 18px; position: relative;">
+                  <div id="overview-chart-tooltip" class="chart-tooltip-overlay"></div>
+                  <!-- Inline SVG for charting (No external libs) -->
+                  <svg id="svg-overview-chart" class="svg-chart-interactive" width="100%" height="240" viewBox="0 0 700 240" preserveAspectRatio="none">
+                    <!-- Grid Lines -->
+                    <line x1="50" y1="20" x2="680" y2="20" stroke="#1f2438" stroke-dasharray="2,2"/>
+                    <line x1="50" y1="75" x2="680" y2="75" stroke="#1f2438" stroke-dasharray="2,2"/>
+                    <line x1="50" y1="130" x2="680" y2="130" stroke="#1f2438" stroke-dasharray="2,2"/>
+                    <line x1="50" y1="185" x2="680" y2="185" stroke="#1f2438" stroke-dasharray="2,2"/>
+                    <line x1="50" y1="210" x2="680" y2="210" stroke="#242b47"/>
+                    
+                    <!-- Axis Labels -->
+                    <text x="15" y="24" fill="var(--text-muted)" font-size="10" font-family="monospace">1.25</text>
+                    <text x="15" y="79" fill="var(--text-muted)" font-size="10" font-family="monospace">1.15</text>
+                    <text x="15" y="134" fill="var(--text-muted)" font-size="10" font-family="monospace">1.05</text>
+                    <text x="15" y="189" fill="var(--text-muted)" font-size="10" font-family="monospace">0.95</text>
+                    
+                    <text x="50" y="226" fill="var(--text-muted)" font-size="10">02-15</text>
+                    <text x="210" y="226" fill="var(--text-muted)" font-size="10">03-15</text>
+                    <text x="370" y="226" fill="var(--text-muted)" font-size="10">04-15</text>
+                    <text x="530" y="226" fill="var(--text-muted)" font-size="10">05-15</text>
+                    <text x="650" y="226" fill="var(--text-muted)" font-size="10">今日</text>
+
+                    <!-- Benchmark Line (CSI 300) -->
+                    <path d="M 50,150 L 80,155 L 110,140 L 140,165 L 170,175 L 200,160 L 230,170 L 260,185 L 290,195 L 320,180 L 350,190 L 380,175 L 410,180 L 440,160 L 470,155 L 500,170 L 530,165 L 560,180 L 590,175 L 620,185 L 650,190 L 680,185" fill="none" stroke="#4a5568" stroke-width="1.5" stroke-dasharray="3,1"/>
+                    
+                    <!-- Portfolio Equity Area -->
+                    <path d="M 50,150 L 80,145 L 110,135 L 140,140 L 170,125 L 200,120 L 230,130 L 260,118 L 290,112 L 320,105 L 350,115 L 380,100 L 410,95 L 440,90 L 470,82 L 500,88 L 530,75 L 560,68 L 590,72 L 620,62 L 650,55 L 680,51 L 680,210 L 50,210 Z" fill="url(#grad-blue)" opacity="0.12"/>
+                    
+                    <!-- Portfolio Equity Line -->
+                    <path d="M 50,150 L 80,145 L 110,135 L 140,140 L 170,125 L 200,120 L 230,130 L 260,118 L 290,112 L 320,105 L 350,115 L 380,100 L 410,95 L 440,90 L 470,82 L 500,88 L 530,75 L 560,68 L 590,72 L 620,62 L 650,55 L 680,51" fill="none" stroke="var(--color-brand)" stroke-width="2.5"/>
+
+                    <!-- Trigger Point -->
+                    <circle cx="680" cy="51" r="4" fill="var(--color-brand)" stroke="#ffffff" stroke-width="1.5"/>
+
+                    <!-- Gradients Definition -->
+                    <defs>
+                      <linearGradient id="grad-blue" x1="0%" y1="0%" x2="0%" y2="100%">
+                        <stop offset="0%" stop-color="var(--color-brand)" />
+                        <stop offset="100%" stop-color="var(--color-brand)" stop-opacity="0" />
+                      </linearGradient>
+                    </defs>
+                  </svg>
+                </div>
+              </div>
+
+              <!-- Active Strategy Accounts Table -->
+              <div class="panel-card">
+                <div class="panel-header">
+                  <div class="panel-header-title">
+                    <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 15s1-1 4-1 5 2 8 2 4-1 4-1V3s-1 1-4 1-5-2-8-2-4 1-4 1z"></path><line x1="4" y1="22" x2="4" y2="15"></line></svg>
+                    <span>运行中的自建策略虚拟账户</span>
+                  </div>
+                  <span class="panel-header-subtitle">自建策略即为唯一策略源 | 严禁投顾直接跟投</span>
+                </div>
+                <div class="table-container">
+                  <table class="terminal-table" id="ov-strategies-table">
+                    <thead>
+                      <tr>
+                        <th>策略名称</th>
+                        <th>建立时间</th>
+                        <th>模拟总权益</th>
+                        <th>空闲现金</th>
+                        <th>今日收益</th>
+                        <th>偏离监控</th>
+                        <th>风控状态</th>
+                        <th style="text-align: right;">操作</th>
+                      </tr>
+                    </thead>
+                    <tbody>
+                      <!-- Dynamic Rows go here -->
+                    </tbody>
+                  </table>
+                </div>
+              </div>
+
+            </div>
+
+            <!-- Right Side Area -->
+            <div style="display: flex; flex-direction: column; gap: 24px;">
+              
+              <!-- Risk Panel -->
+              <div class="panel-card">
+                <div class="panel-header" style="background-color: rgba(244, 63, 94, 0.04);">
+                  <div class="panel-header-title" style="color: var(--color-danger);">
+                    <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M10.29 3.86L1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0z"></path></svg>
+                    <span>全账户实时风险监控</span>
+                  </div>
+                </div>
+                <div class="panel-body">
+                  <div class="risk-scoring-panel">
+                    <div class="risk-dial-container">
+                      <!-- SVG semicircle/circle for visual meter -->
+                      <svg width="72" height="72" viewBox="0 0 36 36">
+                        <path stroke="#1e2438" stroke-width="2.5" fill="none" d="M18 2.0845 a 15.9155 15.9155 0 0 1 0 31.831 a 15.9155 15.9155 0 0 1 0 -31.831"/>
+                        <path stroke="var(--color-safe)" stroke-dasharray="88, 100" stroke-width="2.5" stroke-linecap="round" fill="none" d="M18 2.0845 a 15.9155 15.9155 0 0 1 0 31.831 a 15.9155 15.9155 0 0 1 0 -31.831" id="ov-risk-circle"/>
+                      </svg>
+                      <div class="risk-score-text" id="ov-risk-score">88</div>
+                    </div>
+                    <div class="risk-scoring-desc">
+                      <div class="risk-status-text" id="ov-risk-status">状态：安全 (Low Exposure)</div>
+                      <span style="font-size: 11px; color: var(--text-secondary);">单票、行业暴露控制优异，连续无计划外亏损。</span>
+                    </div>
+                  </div>
+
+                  <div class="alerts-list" id="ov-alerts-container">
+                    <!-- Alert Cards -->
+                  </div>
+                </div>
+              </div>
+
+              <!-- Pending Tasks Box -->
+              <div class="panel-card">
+                <div class="panel-header">
+                  <div class="panel-header-title">
+                    <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"></circle><polyline points="12 6 12 12 16 14"></polyline></svg>
+                    <span>待办决策与复盘</span>
+                  </div>
+                </div>
+                <div class="panel-body" style="gap: 12px;">
+                  <div class="alert-card l1" style="cursor: pointer;" onclick="app.switchTab('page-virtual-account')">
+                    <div class="alert-card-title">
+                      <span>🔔 待确认策略调仓建议</span>
+                    </div>
+                    <span>均线交叉新能源策略触发 [隆基绿能] 卖出调仓信号，建议生成一键订单。</span>
+                  </div>
+
+                  <div class="alert-card l2" style="cursor: pointer;" onclick="app.switchTab('page-post-trade')">
+                    <div class="alert-card-title">
+                      <span>✍️ 昨日模拟成交待复盘 (2笔)</span>
+                    </div>
+                    <span>[宁德时代]等昨日触发的自动调仓已录入虚拟持仓，需要您补录盈亏主观归因。</span>
+                  </div>
+                </div>
+              </div>
+
+            </div>
+          </div>
+
+        </section>
+
+        <!-- ======================================= -->
+        <!-- SECTION 2: CHAT STRATEGY BUILDER PAGE -->
+        <!-- ======================================= -->
+        <section class="page" id="page-chat-builder">
+          
+          <div class="grid-2col-50-50">
+            <!-- Left Pane: AI chat interface -->
+            <div class="chat-assistant-container">
+              <div class="panel-header">
+                <div class="panel-header-title">
+                  <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"></path></svg>
+                  <span>ReQuant 睿宽智能策略助理</span>
+                </div>
+                <span class="panel-header-subtitle">澄清、结构化、生成卡片、进行回测</span>
+              </div>
+              
+              <div class="chat-messages" id="chat-messages-box">
+                <!-- Dialogue items initialized in JS -->
+              </div>
+
+              <div class="chat-input-area">
+                <input type="text" class="chat-text-input" id="chat-user-input" placeholder="用自然语言描述您的投资逻辑..." onkeydown="if(event.key==='Enter') chat.sendMessage();">
+                <button class="chat-send-btn" onclick="chat.sendMessage()">发送</button>
+              </div>
+            </div>
+
+            <!-- Right Pane: Structured Strategy Config & Backtest -->
+            <div style="display: flex; flex-direction: column; gap: 24px;">
+              <div class="strategy-param-card">
+                <div class="panel-header-title" style="color: var(--text-bright); border-bottom: 1px solid var(--border-color); padding-bottom: 10px;">
+                  <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polygon points="12 2 2 7 12 12 22 7 12 2"></polygon><polyline points="2 17 12 22 22 17"></polyline><polyline points="2 12 12 17 22 12"></polyline></svg>
+                  <span>结构化自建策略草稿</span>
+                </div>
+                
+                <div class="form-row">
+                  <label class="form-label">策略名称</label>
+                  <input type="text" class="form-input" id="str-name" value="红利低估值 ETF 轮动策略">
+                </div>
+
+                <div class="form-row">
+                  <label class="form-label">标的池设定 (以半角逗号分隔)</label>
+                  <input type="text" class="form-input" id="str-pool" value="510880, 510300, 510500, 159915">
+                </div>
+
+                <div class="form-row-2col">
+                  <div class="form-row">
+                    <label class="form-label">调仓频率</label>
+                    <select class="form-input" id="str-freq" style="background-color: var(--bg-input);">
+                      <option value="monthly">每月首个交易日</option>
+                      <option value="weekly">每周首个交易日</option>
+                      <option value="signal">买卖点信号择时触发</option>
+                    </select>
+                  </div>
+                  <div class="form-row">
+                    <label class="form-label">初始虚拟现金</label>
+                    <input type="text" class="form-input" id="str-cash" value="¥500,000.00" disabled style="opacity:0.7;">
+                  </div>
+                </div>
+
+                <div class="form-row">
+                  <label class="form-label">策略主逻辑 (轮动打分信号)</label>
+                  <textarea class="form-input" id="str-logic" rows="2" style="resize:none;">选择过去 20 个交易日动量表现最好，且市盈率(PE)历史分位数低于 40% 的前 2 只 ETF 调仓</textarea>
+                </div>
+
+                <!-- Core boundaries of ReQuant: strict risk controls in strategy -->
+                <div class="form-row" style="border-top: 1px solid var(--border-color); padding-top: 10px;">
+                  <label class="form-label" style="color: var(--color-warning); display: flex; align-items: center; gap: 6px;">
+                    <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"></path></svg>
+                    <span>自建策略风控边界 (强制检查)</span>
+                  </label>
+                  
+                  <div class="form-row-2col" style="margin-top: 6px;">
+                    <div class="form-row">
+                      <label class="form-label">单标的持仓硬上限</label>
+                      <input type="number" class="form-input" id="str-risk-limit" value="20">
+                    </div>
+                    <div class="form-row">
+                      <label class="form-label">单笔严格止损线 (%)</label>
+                      <input type="number" class="form-input" id="str-risk-stop" value="-8">
+                    </div>
+                  </div>
+
+                  <div style="display:flex; flex-direction:column; gap:8px; margin-top:8px;">
+                    <div class="form-checkbox-row">
+                      <input type="checkbox" class="form-checkbox" id="str-risk-market" checked>
+                      <label class="checkbox-label" for="str-risk-market">全场均线防御 (沪深300指数跌破200日均线时全策略空仓躲避)</label>
+                    </div>
+                    <div class="form-checkbox-row">
+                      <input type="checkbox" class="form-checkbox" id="str-risk-cool" checked>
+                      <label class="checkbox-label" for="str-risk-cool">连续亏损冷静期 (连续触发 3 次买入止损后暂停策略开仓 10 天)</label>
+                    </div>
+                  </div>
+                </div>
+
+                <div class="strategy-param-card" style="margin-top: -4px;">
+                  <div class="panel-header-title" style="color: var(--text-bright); border-bottom: 1px solid var(--border-color); padding-bottom: 10px;">
+                    <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"></circle><path d="M12 6v6l4 2"></path></svg>
+                    <span>回测数据源与可追溯性</span>
+                  </div>
+
+                  <div class="form-row">
+                    <label class="form-label">回测数据源模式</label>
+                    <select class="form-input" id="data-source-mode" style="background-color: var(--bg-input);">
+                      <option value="local">本地样本优先（可复现、稳定）</option>
+                      <option value="akshare">akshare 优先（可能有源端限制）</option>
+                      <option value="mixed">混合源（本地+akshare，按可用性降级）</option>
+                    </select>
+                  </div>
+
+                  <div class="form-row">
+                    <label class="form-label">本地行情/事件样本（CSV，可选）</label>
+                    <input type="file" class="form-input" id="data-source-csv" accept=".csv" style="padding: 7px 6px;">
+                  </div>
+
+                  <div class="form-row">
+                    <label class="form-label">策略执行频率</label>
+                    <select class="form-input" id="execution-frequency" style="background-color: var(--bg-input);">
+                      <option value="daily">按日频（每个交易日收盘后复核，建议 PC 场景）</option>
+                      <option value="signal">信号触发（盘中/事件触发）</option>
+                    </select>
+                    <span style="margin-top:6px; display:block; color:var(--text-muted); font-size:10px;">默认按日频，符合个人投资非高频目标。</span>
+                  </div>
+
+                  <div class="form-row" style="margin-top:6px;">
+                    <button class="action-btn-secondary" id="btn-check-data-sources" type="button" style="flex:1;">
+                      <span>检测免费源可用性</span>
+                    </button>
+                  </div>
+
+                  <div id="data-source-status" style="margin-top:10px; border:1px solid var(--border-color); border-radius:6px; padding:8px 10px; background-color: var(--bg-terminal); font-size:11px; line-height:1.5;">
+                    <div>数据源健康检查：<span id="data-source-status-text">准备就绪，默认采用：本地样本 + 备份源</span></div>
+                  </div>
+
+                  <div style="display: flex; gap: 12px; margin-top: 10px;">
+                    <button class="action-btn-primary" id="btn-run-backtest" onclick="backtest.run()" style="flex:1;">
+                      <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polygon points="5 3 19 12 5 21 5 3"></polygon></svg>
+                      <span>一键运行历史回测</span>
+                    </button>
+                  </div>
+                </div>
+              </div>
+
+              <!-- Backtesting Loading Panel -->
+              <div class="strategy-param-card" id="backtest-loading-panel" style="display:none;">
+                <div class="panel-header-title">
+                  <div class="spinner"></div>
+                  <span>量化回测计算中...</span>
+                </div>
+                <div class="backtest-console" id="backtest-console-log">
+                  <!-- Realtime print logs -->
+                </div>
+              </div>
+
+              <!-- Backtest Results Area -->
+              <div class="strategy-param-card" id="backtest-results-panel" style="display:none; border-color: var(--color-safe);">
+                <div class="panel-header-title" style="color: var(--color-safe);">
+                  <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"></path><polyline points="22 4 12 14.01 9 11.01"></polyline></svg>
+                  <span>回测完成：策略绩效验证报告</span>
+                </div>
+
+                <div class="backtest-metrics-grid">
+                  <div class="backtest-metric-box">
+                    <span class="backtest-metric-title">累计模拟收益率</span>
+                    <span class="backtest-metric-value highlight-up" id="bt-metric-return">+45.20%</span>
+                  </div>
+                  <div class="backtest-metric-box">
+                    <span class="backtest-metric-title">最大回撤率 (DD)</span>
+                    <span class="backtest-metric-value highlight-down" id="bt-metric-drawdown">-6.84%</span>
+                  </div>
+                  <div class="backtest-metric-box">
+                    <span class="backtest-metric-title">夏普比率 (Sharpe)</span>
+                    <span class="backtest-metric-value" style="color: var(--text-bright);" id="bt-metric-sharpe">1.42</span>
+                  </div>
+                </div>
+
+                <div style="margin-top:10px; border:1px solid var(--border-color); border-radius:6px; padding:10px; background: var(--bg-terminal); font-size:11px; line-height:1.6; color: var(--text-secondary);">
+                  <div><strong style="color: var(--text-bright);">回测数据源:</strong> <span id="bt-data-source-mode">混合（本地 + 免费源）</span></div>
+                  <div><strong style="color: var(--text-bright);">执行频率:</strong> <span id="bt-frequency">日频（收盘后）</span></div>
+                  <div><strong style="color: var(--text-bright);">价格因子来源:</strong> <span id="bt-factor-price">本地样本优先</span></div>
+                  <div><strong style="color: var(--text-bright);">预期差因子来源:</strong> <span id="bt-factor-gap">公告样本 + 一致预期</span></div>
+                  <div><strong style="color: var(--text-bright);">数据范围:</strong> <span id="bt-data-range">当前默认样本池</span></div>
+                  <div id="bt-source-note">所有来源与口径将在结果下方保留可追溯日志。</div>
+                </div>
+
+                <!-- Backtest Mini SVG Chart -->
+                <div style="background-color: var(--bg-terminal); border: 1px solid var(--border-color); border-radius: 4px; padding: 10px;">
+                  <svg id="svg-backtest-chart" width="100%" height="110" viewBox="0 0 400 110" preserveAspectRatio="none">
+                    <line x1="20" y1="90" x2="380" y2="90" stroke="#1f2438"/>
+                    <!-- Benchmark CSI300 (Grey) -->
+                    <path d="M 20,80 L 40,82 L 60,78 L 80,85 L 100,90 L 120,85 L 140,88 L 160,92 L 180,95 L 200,90 L 220,93 L 240,88 L 260,90 L 280,82 L 300,80 L 320,86 L 340,84 L 360,90 L 380,92" fill="none" stroke="#4a5568" stroke-width="1" stroke-dasharray="2,1"/>
+                    <!-- Strategy Line (Blue) -->
+                    <path d="M 20,80 L 40,78 L 60,75 L 80,76 L 100,70 L 120,68 L 140,72 L 160,66 L 180,63 L 200,60 L 220,64 L 240,55 L 260,52 L 280,50 L 300,48 L 320,42 L 340,38 L 360,32 L 380,28" fill="none" stroke="var(--color-brand)" stroke-width="2"/>
+                    <text x="22" y="20" fill="var(--color-brand)" font-size="9" font-family="monospace">策略自建账户</text>
+                    <text x="22" y="32" fill="#718096" font-size="9" font-family="monospace">沪深300 benchmark</text>
+                  </svg>
+                </div>
+
+                <div style="background-color: rgba(10, 12, 20, 0.4); border: 1px solid var(--border-color); border-radius: 4px; padding: 10px; font-size: 11px; line-height: 1.4; color: var(--text-secondary);">
+                  <strong style="color: var(--text-bright);">💡 AI 回测深度诊断：</strong>
+                  <span id="bt-metric-diagnose">该自建策略在极端历史大盘回撤中（如 2022 年底 200 日线跌破）成功空仓，最大历史回撤被死死控制在 -6.84%，这表明您的“全场均线防御”以及“低估值红利安全边际”策略规则产生了极其优秀的防守合力。夏普 1.42 属于极高性价比的自建策略。过拟合分数：低。</span>
+                </div>
+
+                <div style="display:flex; gap:12px;">
+                  <button class="action-btn-primary" onclick="backtest.createVirtualAccount()" style="flex:1;">
+                    <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"></circle><line x1="12" y1="8" x2="12" y2="16"></line><line x1="8" y1="12" x2="16" y2="12"></line></svg>
+                    <span>一键创建该策略虚拟账户</span>
+                  </button>
+                </div>
+              </div>
+
+            </div>
+          </div>
+
+        </section>
+
+        <!-- ======================================= -->
+        <!-- SECTION 3: VIRTUAL STRATEGY ACCOUNT PAGE -->
+        <!-- ======================================= -->
+        <section class="page" id="page-virtual-account">
+          
+          <div class="account-summary-header">
+            <div class="account-selector-row">
+              <span style="font-weight: 700; color: var(--text-bright);">正在查看的策略虚拟账户:</span>
+              <select class="custom-select" id="va-account-selector" onchange="virtualAccount.onAccountChange()">
+                <!-- Dynamic Options -->
+              </select>
+            </div>
+            
+            <div class="account-meta-stats">
+              <div class="meta-stat-item">
+                <span class="meta-stat-label">模拟总权益 (CNY)</span>
+                <span class="meta-stat-val" id="va-total-equity">¥512,800.00</span>
+              </div>
+              <div class="meta-stat-item" style="align-items: flex-end;">
+                <span class="meta-stat-label">策略空闲现金 (CNY)</span>
+                <span class="meta-stat-val" id="va-cash">¥112,800.00 (22.0%)</span>
+              </div>
+              <div class="meta-stat-item" style="align-items: flex-end;">
+                <span class="meta-stat-label">今日策略盈亏</span>
+                <span class="meta-stat-val up" id="va-daily-pnl">+¥4,500.00 (+0.88%)</span>
+              </div>
+              <div class="meta-stat-item" style="align-items: flex-end;">
+                <span class="meta-stat-label">累计历史收益率</span>
+                <span class="meta-stat-val up" id="va-total-return">+22.56%</span>
+              </div>
+            </div>
+          </div>
+
+          <div class="grid-2col-60-40">
+            <!-- Left Pane: Holdings & Deviation Monitor -->
+            <div style="display:flex; flex-direction:column; gap:24px;">
+              <div class="panel-card">
+                <div class="panel-header">
+                  <div class="panel-header-title">
+                    <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 2L2 7l10 5 10-5-10-5zM2 17l10 5 10-5M2 12l10 5 10-5"></path></svg>
+                    <span>策略模拟证券持仓表 (Virtual Holdings)</span>
+                  </div>
+                  <span class="panel-header-subtitle">自建策略生成的资产占比明细</span>
+                </div>
+                <div class="table-container">
+                  <table class="terminal-table" id="va-holdings-table">
+                    <thead>
+                      <tr>
+                        <th>标的代码</th>
+                        <th>证券名称</th>
+                        <th>持股数量</th>
+                        <th>模拟平均成本</th>
+                        <th>当前市价</th>
+                        <th>最新模拟市值</th>
+                        <th>组合权重</th>
+                        <th>持股盈亏</th>
+                        <th style="text-align: right;">自研风控操作</th>
+                      </tr>
+                    </thead>
+                    <tbody>
+                      <!-- Dynamic rows -->
+                    </tbody>
+                  </table>
+                </div>
+              </div>
+
+              <!-- Deviation & synchronization card (ReQuant feature) -->
+              <div class="deviation-card">
+                <div style="display:flex; justify-content:space-between; align-items:center;">
+                  <strong style="color: var(--text-bright); display:flex; align-items:center; gap:6px;">
+                    <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"></circle><polyline points="12 6 12 12 16 14"></polyline></svg>
+                    <span>真实证券持仓偏离度监控</span>
+                  </strong>
+                  <span style="font-family: var(--font-mono); color: var(--color-warning); font-weight: 700;" id="va-deviation-percentage">偏离度: 22.0%</span>
+                </div>
+                
+                <div class="deviation-bar-outer">
+                  <div class="deviation-bar-match" id="va-deviation-match" style="width: 78%;"></div>
+                  <div class="deviation-bar-diff" id="va-deviation-diff" style="width: 22%;"></div>
+                </div>
+
+                <div style="display:flex; justify-content:space-between; font-size:11px; color:var(--text-secondary); margin-bottom: 12px;">
+                  <span>蓝色：策略完全跟随部分 (78.0%)</span>
+                  <span>橙色：主观偏离部分 (22.0%)</span>
+                </div>
+
+                <div style="background-color: var(--bg-panel); border: 1px solid var(--border-color); border-radius: 4px; padding: 10px; font-size: 11px; line-height: 1.4; color: var(--text-secondary); margin-bottom: 14px;">
+                  ⚠️ <strong style="color: var(--text-bright);">主观持仓偏离警示：</strong>
+                  <span id="va-deviation-text">检测到真实账户超配了 [红利ETF] 10% 且未买入策略建议的 [创业板ETF]，该偏差已导致真实账户在过去 10 个交易日落后于本策略虚拟账户收益 -1.85%。您可一键调仓跟踪补齐持仓。</span>
+                </div>
+
+                <div style="display:flex; gap:12px;">
+                  <button class="action-btn-primary" onclick="virtualAccount.syncDeviation()" style="flex:1; padding: 8px 12px; font-size: 11px;">
+                    <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M16 4h2a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2h2"></path><rect x="8" y="2" width="8" height="4" rx="1" ry="1"></rect></svg>
+                    <span>生成一键调仓跟踪订单草稿</span>
+                  </button>
+                  <button class="action-btn-secondary" onclick="virtualAccount.acceptDeviation()" style="padding: 8px 12px; font-size: 11px;">
+                    <span>接受当前持仓偏离并记录主观偏离原因</span>
+                  </button>
+                </div>
+              </div>
+            </div>
+
+            <!-- Right Pane: Signals & Expected news -->
+            <div style="display:flex; flex-direction:column; gap:24px;">
+              <!-- Current Suggestions -->
+              <div class="panel-card">
+                <div class="panel-header" style="background-color: rgba(59, 130, 246, 0.04);">
+                  <div class="panel-header-title" style="color: var(--color-brand);">
+                    <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 15s1-1 4-1 5 2 8 2 4-1 4-1V3s-1 1-4 1-5-2-8-2-4 1-4 1z"></path><line x1="4" y1="22" x2="4" y2="15"></line></svg>
+                    <span>最新策略调仓建议 (今日信号)</span>
+                  </div>
+                </div>
+                <div class="panel-body" style="gap: 12px;">
+                  <div class="signal-suggestion-box">
+                    <div style="display:flex; justify-content:space-between; font-size:10.5px; color:var(--text-secondary);">
+                      <span>信号发布时间: 2026-06-06 (今日 09:30)</span>
+                      <span style="color:var(--color-brand); font-weight:700;">轮动因子促发</span>
+                    </div>
+                    
+                    <div style="font-size: 13px; font-weight:700; color:var(--text-bright); line-height:1.4;" id="va-signal-title">
+                      建议卖出 [510500] 15,000股，买入 [159915] 40,000股
+                    </div>
+                    
+                    <p style="font-size: 11.5px; color:var(--text-secondary); line-height:1.4;" id="va-signal-reason">
+                      <strong>调仓理由：</strong>自建策略发现中证 500 指数中短期趋势走弱，市盈率相对分位数被创业板 ETF 反超，触发红利低估值轮动公式中的排序剔除信号。
+                    </p>
+
+                    <button class="action-btn-primary" onclick="virtualAccount.generatePretrade()" style="margin-top:4px; padding:8px 12px; font-size:11.5px;">
+                      <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"></path><polyline points="14 2 14 8 20 8"></polyline><line x1="16" y1="13" x2="8" y2="13"></line></svg>
+                      <span>前往该买入信号的交易前决策卡</span>
+                    </button>
+                  </div>
+                </div>
+              </div>
+
+              <!-- Structured Stock News Tracker (Consensus events) -->
+              <div class="panel-card">
+                <div class="panel-header">
+                  <div class="panel-header-title">
+                    <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 4h16c1.1 0 2 .9 2 2v12c0 1.1-.9 2-2 2H4c-1.1 0-2-.9-2-2V6c0-1.1.9-2 2-2z"></path><polyline points="22,6 12,13 2,6"></polyline></svg>
+                    <span>持仓股预期差与公告跟踪</span>
+                  </div>
+                  <span class="panel-header-subtitle">自动对持仓个股进行预期差筛查</span>
+                </div>
+                <div class="panel-body" style="padding:0;">
+                  <div class="table-container">
+                    <table class="terminal-table" id="va-news-table" style="font-size:11.5px;">
+                      <thead>
+                        <tr>
+                          <th>关联股</th>
+                          <th>最新核心事件</th>
+                          <th>预期差标签</th>
+                        </tr>
+                      </thead>
+                      <tbody>
+                        <!-- News rows -->
+                      </tbody>
+                    </table>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+
+        </section>
+
+        <!-- ======================================= -->
+        <!-- SECTION 4: EXPECTED DIFFERENCE ANALYSIS PAGE -->
+        <!-- ======================================= -->
+        <section class="page" id="page-expectation-gap">
+          
+          <div class="expectation-gap-banner">
+            <svg style="width:32px;height:32px;fill:var(--color-warning);flex-shrink:0;" viewBox="0 0 24 24">
+              <path d="M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm1 15h-2v-2h2v2zm0-4h-2V7h2v6z"/>
+            </svg>
+            <div style="display:flex; flex-direction:column; gap:4px;">
+              <strong style="font-size:14px; color:var(--text-bright);">资讯价值量化核心表达：投资不是看消息好坏，而是看消息和市场预期之间的差。</strong>
+              <p style="color: var(--text-secondary); font-size:11px; line-height:1.4;">
+                一条看似正面的财报，若低于一致预期且在发布前股价已提前大涨，其信号方向往往是负面的（利好出尽即利空）。ReQuant 把预期差结构化输入自建决策。
+              </p>
+            </div>
+          </div>
+
+          <div class="grid-2col-60-40" style="grid-template-columns: 4fr 6fr;">
+            <!-- Left column: Stock events list -->
+            <div style="display:flex; flex-direction:column; gap:16px;">
+              <div class="panel-header-title" style="padding: 4px 0;">
+                <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M22 19a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h5l2 3h9a2 2 0 0 1 2 2z"></path></svg>
+                <span>结构化资讯个股事件流</span>
+              </div>
+              
+              <div class="eg-news-list" id="eg-news-container">
+                <!-- Expectation Gap stock cards -->
+              </div>
+            </div>
+
+            <!-- Right column: Detailed Analyzer -->
+            <div class="panel-card" style="border-color: var(--color-warning);">
+              <div class="panel-header" style="background-color: var(--color-warning-bg);">
+                <div class="panel-header-title" style="color: var(--color-warning);">
+                  <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="18" y1="20" x2="18" y2="10"></line><line x1="12" y1="20" x2="12" y2="4"></line><line x1="6" y1="20" x2="6" y2="14"></line></svg>
+                  <span>ReQuant 预期差深度分析矩阵</span>
+                </div>
+              </div>
+              <div class="panel-body" style="gap:20px;">
+                <div style="display:flex; justify-content:space-between; align-items:flex-start;">
+                  <div>
+                    <h2 style="font-size: 16px; font-weight:700; color:var(--text-bright);" id="eg-detail-name">贵州茅台 (600519)</h2>
+                    <p style="color: var(--text-secondary); margin-top:4px;" id="eg-detail-event">最新事件：2026年Q1财务报告披露</p>
+                  </div>
+                  <span class="eg-badge high-risk-down" id="eg-detail-badge">低于预期且提前上涨 - ⚠️ 利好出尽</span>
+                </div>
+
+                <!-- Matrix Box -->
+                <div style="background-color: var(--bg-card); border: 1px solid var(--border-color); border-radius:6px; overflow:hidden;">
+                  <table class="eg-detail-table" id="eg-matrix-table">
+                    <thead>
+                      <tr>
+                        <th>核心财务指标</th>
+                        <th>分析师一致预期 (中位数)</th>
+                        <th>实际披露数值</th>
+                        <th>预期偏差幅度</th>
+                        <th>偏离方向</th>
+                      </tr>
+                    </thead>
+                    <tbody>
+                      <!-- Dynamic rows -->
+                    </tbody>
+                  </table>
+                </div>
+
+                <!-- Run up momentum proxy -->
+                <div style="display:grid; grid-template-columns: 1fr 1fr; gap:16px;">
+                  <div style="background-color: rgba(10,12,20,0.3); border: 1px solid var(--border-color); padding: 12px; border-radius:4px;">
+                    <span style="font-size:10.5px; color:var(--text-secondary);">股价前期表现代理 (披露前20个交易日)</span>
+                    <div style="font-size:18px; font-weight:700; color: var(--color-up); margin-top:6px;" id="eg-detail-runup">+14.82%</div>
+                    <p style="font-size:10.5px; color:var(--text-muted); margin-top:4px;">说明：在财报披露前股价已提前上涨，市场已被极致的乐观情绪定价。</p>
+                  </div>
+                  <div style="background-color: rgba(10,12,20,0.3); border: 1px solid var(--border-color); padding: 12px; border-radius:4px;">
+                    <span style="font-size:10.5px; color:var(--text-secondary);">历史分组统计胜率 (事件后 5/10 日)</span>
+                    <div style="font-size:18px; font-weight:700; color: var(--text-secondary); margin-top:6px;" id="eg-detail-winrate">5日下跌概率 72%</div>
+                    <p style="font-size:10.5px; color:var(--text-muted); margin-top:4px;">基于回测：此组合(“低于预期+提前大涨”)在历史类似中表现概率。</p>
+                  </div>
+                </div>
+
+                <!-- AI consensus commentary -->
+                <div style="background-color: var(--bg-input); border: 1px solid var(--border-color); padding: 14px; border-radius:6px; line-height:1.5;">
+                  <strong style="color:var(--text-bright); display:flex; align-items:center; gap:6px; font-size:11.5px; margin-bottom:6px;">
+                    <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"></path></svg>
+                    <span>AI 预期差深度诊断</span>
+                  </strong>
+                  <p style="font-size:11.5px; color:var(--text-secondary);" id="eg-detail-ai">
+                    贵州茅台一季度主要受到批价走低和代理渠道重组影响。虽然营业收入同比增幅达 10%，但低于预期的 12.5%，净利润甚至落后一致预期 8.0%。在此之前，由于消费品重估情绪导致股价20天大涨近 15%，高额预期已被彻底计入。利好未兑现、获利盘套现压力重重，历史胜率回溯表示此股有高回撤隐患，建议策略在持仓筛选中将该股降至风控观察区，或停止策略新发加仓信号。
+                  </p>
+                </div>
+
+                <!-- Interactive Links with self-built strategies -->
+                <div style="background-color: rgba(59, 130, 246, 0.03); border: 1px dashed var(--border-color); padding: 14px; border-radius:6px; display:flex; justify-content:space-between; align-items:center;">
+                  <div>
+                    <span style="font-size:11px; color:var(--text-secondary);">该事件关联您的自建策略持仓：</span>
+                    <div style="font-weight:600; color:var(--text-bright); margin-top:4px;" id="eg-detail-relation">红利低估值 ETF 轮动策略 (持有约 5.2% 权重)</div>
+                  </div>
+                  <button class="action-btn-primary" id="btn-eg-trigger-action" onclick="expectationGap.triggerDecision()" style="padding: 8px 14px; font-size:11.5px;">
+                    <span>触发风控降仓/卖出决策卡</span>
+                  </button>
+                </div>
+
+              </div>
+            </div>
+          </div>
+
+        </section>
+
+        <!-- ======================================= -->
+        <!-- SECTION 5: PRE-TRADE DECISION CARD PAGE -->
+        <!-- ======================================= -->
+        <section class="page" id="page-decision-card">
+          
+          <div class="panel-card" style="max-width: 800px; margin: 0 auto; border-color: var(--color-warning);">
+            <div class="panel-header" style="background-color: var(--color-warning-bg); border-bottom-color: rgba(245, 158, 11, 0.2);">
+              <div class="panel-header-title" style="color: var(--color-warning);">
+                <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"></path><polyline points="14 2 14 8 20 8"></polyline><line x1="16" y1="13" x2="8" y2="13"></line></svg>
+                <span>交易前决策风控卡 (Pre-Trade Discipline Card)</span>
+              </div>
+              <span class="panel-header-subtitle">严肃投资纪律 · 防情绪化冲动交易</span>
+            </div>
+            
+            <div class="panel-body" style="gap:20px;">
+              <p style="font-size: 11.5px; color: var(--text-secondary); line-height:1.4;">
+                说明：在生成正式下单草稿并送入柜台模拟确认前，系统强制为您核验各项自建策略风控边界。您必须填写并留存主观备注以及确认纪律 checklist，以此作为日后“计划内 vs 计划外交易”盈亏复盘的硬依据。
+              </p>
+
+              <!-- Dynamic form rows -->
+              <div class="form-row-2col">
+                <div class="form-row">
+                  <label class="form-label">计划交易证券 (标的代码)</label>
+                  <select class="form-input" id="dc-stock-select" onchange="decisionCard.onStockChange()" style="background-color: var(--bg-input);">
+                    <option value="300750">300750 - 宁德时代</option>
+                    <option value="600519">600519 - 贵州茅台</option>
+                    <option value="510500">510500 - 500ETF</option>
+                    <option value="159915">159915 - 创业板ETF</option>
+                  </select>
+                </div>
+                <div class="form-row">
+                  <label class="form-label">动作方向</label>
+                  <select class="form-input" id="dc-action-select" onchange="decisionCard.onStockChange()" style="background-color: var(--bg-input);">
+                    <option value="BUY">买入 (BUY)</option>
+                    <option value="SELL">卖出 (SELL)</option>
+                  </select>
+                </div>
+              </div>
+
+              <div class="form-row-2col">
+                <div class="form-row">
+                  <label class="form-label">计划交易金额 (CNY)</label>
+                  <input type="text" class="form-input" id="dc-amount-input" value="¥50,000.00">
+                </div>
+                <div class="form-row">
+                  <label class="form-label">对应自建策略账户</label>
+                  <select class="form-input" id="dc-strategy-select" style="background-color: var(--bg-input);">
+                    <!-- Dynamic -->
+                  </select>
+                </div>
+              </div>
+
+              <!-- Automated Compliance Check result -->
+              <div class="discipline-checklist-box">
+                <span class="form-label" style="color:var(--text-bright); display:flex; align-items:center; gap:6px;">
+                  <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"></path></svg>
+                  <span>自建策略风控规则规则实时核验</span>
+                </span>
+                
+                <div style="display:flex; flex-direction:column; gap:8px;">
+                  <div class="compliance-row">
+                    <div class="compliance-label">
+                      <span id="dc-rule1-icon">✅</span>
+                      <span>单票持仓上限检查：买入后该股在子账户占比</span>
+                    </div>
+                    <span class="compliance-status pass" id="dc-rule1-status">通过 (16.5% < 20%)</span>
+                  </div>
+
+                  <div class="compliance-row">
+                    <div class="compliance-label">
+                      <span id="dc-rule2-icon">✅</span>
+                      <span>账户总权益仓位限制检查：买入后账户总仓位</span>
+                    </div>
+                    <span class="compliance-status pass" id="dc-rule2-status">通过 (59.8% < 80%)</span>
+                  </div>
+
+                  <div class="compliance-row">
+                    <div class="compliance-label">
+                      <span id="dc-rule3-icon">✅</span>
+                      <span>个股结构化预期差风险校验：</span>
+                    </div>
+                    <span class="compliance-status pass" id="dc-rule3-status">通过 (小幅超预期未定价)</span>
+                  </div>
+
+                  <div class="compliance-row">
+                    <div class="compliance-label">
+                      <span id="dc-rule4-icon">✅</span>
+                      <span>建议止损线设定与亏损暴露区间评估：</span>
+                    </div>
+                    <span class="compliance-status pass" id="dc-rule4-status">预设止损 158.20元 (-8.0%)</span>
+                  </div>
+                </div>
+
+                <div style="background-color: var(--bg-terminal); border: 1px solid var(--border-color); padding: 10px; border-radius:4px; font-size:11.5px; line-height:1.45; color:var(--text-secondary);">
+                  <strong style="color: var(--text-bright);">📊 系统最终性合规评估结论：</strong>
+                  <span id="dc-system-conclusion" style="color: var(--color-warning); font-weight:700;">谨慎允许 (Caution / Level 1 提示)</span>
+                  <p id="dc-system-note" style="margin-top:4px; font-size:11px; color:var(--text-muted);">
+                    交易完全合规，但鉴于标的板块近期波动加剧，系统建议分批两周内建仓；最坏亏损情形已暴露。
+                  </p>
+                </div>
+              </div>
+
+              <!-- Mandatory checklist for Personal discipline -->
+              <div class="form-row">
+                <label class="form-label" style="color: var(--color-warning);">📝 强制性个人投资纪律勾选 (CHECKLIST)</label>
+                <div style="display:flex; flex-direction:column; gap:8px; margin-top:6px;">
+                  <div class="form-checkbox-row">
+                    <input type="checkbox" class="form-checkbox" id="dc-check-1" onchange="decisionCard.onCheckChange()">
+                    <label class="checkbox-label" for="dc-check-1">我已仔细看清本次模拟交易在最坏止损情形下可能造成的最大亏损额度。</label>
+                  </div>
+                  <div class="form-checkbox-row">
+                    <input type="checkbox" class="form-checkbox" id="dc-check-2" onchange="decisionCard.onCheckChange()">
+                    <label class="checkbox-label" for="dc-check-2">我确认此交易完全符合我自建量化策略发出的信号，绝非跟风或者冲动开仓。</label>
+                  </div>
+                  <div class="form-checkbox-row">
+                    <input type="checkbox" class="form-checkbox" id="dc-check-3" onchange="decisionCard.onCheckChange()">
+                    <label class="checkbox-label" for="dc-check-3">我承诺若股价未来不幸击穿预设止损线，我将彻底执行止损纪律，绝不扛单死扛。</label>
+                  </div>
+                </div>
+              </div>
+
+              <div class="form-row">
+                <label class="form-label">主观交易备注 (为什么做这笔交易，将被录入复盘日志)</label>
+                <textarea class="form-input" id="dc-user-notes" rows="2" style="resize:none;" placeholder="请输入主观买卖依据，例如：宁德新能源板块触底突破，一季度出货数据验证超预期。"></textarea>
+              </div>
+
+              <div style="display:flex; justify-content:flex-end; gap:12px; margin-top:8px;">
+                <button class="action-btn-secondary" onclick="app.switchTab('page-virtual-account')">取消交易</button>
+                <button class="action-btn-primary" id="btn-dc-submit" onclick="decisionCard.submit()" disabled style="opacity:0.5; cursor:not-allowed;">
+                  <span>确认生成订单确认草稿</span>
+                </button>
+              </div>
+
+            </div>
+          </div>
+
+        </section>
+
+        <!-- ======================================= -->
+        <!-- SECTION 6: ORDER CONFIRMATION DRAFT PAGE -->
+        <!-- ======================================= -->
+        <section class="page" id="page-order-draft">
+          
+          <div class="boundary-notice-block">
+            <div class="boundary-notice-title">
+              <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"></path></svg>
+              <span>ReQuant 睿宽合规与生态边界声明 (必须强制阅读)</span>
+            </div>
+            <span>
+              1. **唯一策略源**：ReQuant 睿宽秉持严肃量化工具属性，策略源全部为用户<strong>自建策略</strong>，平台不引入、不提供任何外部投资顾问策略，也不做第三方推荐跟单。<br>
+              2. **执行合作合作可行性**：本页面生成的为策略模拟调仓订单草稿。“一键确认下单”仅作为后期与易淘金等第三方交易柜台在执行确认订单及 T-1 净值自算口径对比上的<strong>合作概念演示</strong>。本软件不访问券商真实下单接口，不进行任何真实交易。
+            </span>
+          </div>
+
+          <div class="panel-card">
+            <div class="panel-header">
+              <div class="panel-header-title">
+                <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="9" cy="21" r="1"></circle><circle cx="20" cy="21" r="1"></circle><path d="M1 1h4l2.68 13.39a2 2 0 0 0 2 1.61h9.72a2 2 0 0 0 2-1.61L23 6H6"></path></svg>
+                <span>待确认策略模拟订单草稿 (Order Drafts)</span>
+              </div>
+              <span class="panel-header-subtitle">自建策略信号，已通过交易前风控检查</span>
+            </div>
+            <div class="table-container">
+              <table class="terminal-table" id="od-draft-table">
+                <thead>
+                  <tr>
+                    <th>策略子账户</th>
+                    <th>证券代码</th>
+                    <th>证券名称</th>
+                    <th>方向</th>
+                    <th>拟成交数量</th>
+                    <th>拟预估价格</th>
+                    <th>预估成交总额</th>
+                    <th>预估规费佣金</th>
+                    <th>对应风控核验</th>
+                    <th style="text-align: right;">下单确认</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  <!-- Order draft rows dynamically appended -->
+                </tbody>
+              </table>
+            </div>
+          </div>
+
+        </section>
+
+        <!-- ======================================= -->
+        <!-- SECTION 7: POST-TRADE REVIEW PAGE -->
+        <!-- ======================================= -->
+        <section class="page" id="page-post-trade">
+          
+          <div class="grid-2col-60-40" style="grid-template-columns: 6.5fr 3.5fr;">
+            <!-- Left Side: Log table -->
+            <div style="display:flex; flex-direction:column; gap:20px;">
+              <div class="panel-card">
+                <div class="panel-header">
+                  <div class="panel-header-title">
+                    <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"></path><polyline points="14 2 14 8 20 8"></polyline></svg>
+                    <span>历史模拟调仓执行记录与归因日志</span>
+                  </div>
+                  <span class="panel-header-subtitle">区分“计划内”与“计划外”是投资纪律的核心</span>
+                </div>
+                <div class="table-container">
+                  <table class="terminal-table" id="pt-logs-table">
+                    <thead>
+                      <tr>
+                        <th>成交日期</th>
+                        <th>关联股票</th>
+                        <th>方向</th>
+                        <th>成交均价</th>
+                        <th>成交总额</th>
+                        <th>执行性质</th>
+                        <th>持股盈亏</th>
+                        <th>复盘归因状态</th>
+                      </tr>
+                    </thead>
+                    <tbody>
+                      <!-- Dynamic rows -->
+                    </tbody>
+                  </table>
+                </div>
+              </div>
+            </div>
+
+            <!-- Right Side: Scorecard & Editor -->
+            <div style="display:flex; flex-direction:column; gap:24px;">
+              <!-- Scorecard -->
+              <div class="monthly-scorecard">
+                <span class="form-label" style="color:var(--text-secondary); letter-spacing:1px;">月度自建量化投资纪律评分卡</span>
+                <div class="score-circle-container">
+                  <svg width="110" height="110" viewBox="0 0 36 36">
+                    <path stroke="#1e2438" stroke-width="2.5" fill="none" d="M18 2.0845 a 15.9155 15.9155 0 0 1 0 31.831 a 15.9155 15.9155 0 0 1 0 -31.831"/>
+                    <path stroke="var(--color-brand)" stroke-dasharray="85, 100" stroke-width="2.5" stroke-linecap="round" fill="none" d="M18 2.0845 a 15.9155 15.9155 0 0 1 0 31.831 a 15.9155 15.9155 0 0 1 0 -31.831" id="pt-score-circle"/>
+                  </svg>
+                  <div class="score-value-text" id="pt-discipline-score">85</div>
+                </div>
+                <div class="score-grade">等级：纪律执行良好</div>
+                
+                <div class="score-details-list">
+                  <div class="score-detail-row">
+                    <span class="score-detail-label">自建策略计划内交易比例</span>
+                    <span class="score-detail-val" id="pt-plan-ratio">88.5% (标值>90%)</span>
+                  </div>
+                  <div class="score-detail-row">
+                    <span class="score-detail-label">策略硬止损无条件执行率</span>
+                    <span class="score-detail-val" style="color: var(--color-safe);">100%</span>
+                  </div>
+                  <div class="score-detail-row">
+                    <span class="score-detail-label">交易前风控提示采纳度</span>
+                    <span class="score-detail-val">92.3%</span>
+                  </div>
+                </div>
+
+                <p style="font-size:11px; line-height:1.45; color: var(--text-secondary);">
+                  💡 **风控顾问纪律建议：**<br>
+                  本月有 1 笔冲动买入招商银行的计划外操作，导致纪律分被扣，请务必在买入前进行“交易前决策风控卡”30秒冷静期校验。
+                </p>
+              </div>
+
+              <!-- Log editor -->
+              <div class="panel-card" style="border-color: var(--border-color-active);">
+                <div class="panel-header" style="background-color: var(--bg-panel-header);">
+                  <div class="panel-header-title">
+                    <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M11 4H4a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7"></path><path d="M18.5 2.5a2.121 2.121 0 0 1 3 3L12 15l-4 1 1-4 9.5-9.5z"></path></svg>
+                    <span>交易主观复盘及 AI 盈亏归因</span>
+                  </div>
+                </div>
+                <div class="panel-body" id="pt-editor-body" style="gap:12px;">
+                  <span style="color:var(--text-muted); font-size:11.5px; text-align:center; padding: 20px 0;">请在左侧列表中点击选择一条成交明细进行归因。</span>
+                </div>
+              </div>
+            </div>
+          </div>
+
+        </section>
+
+      </div>
+    </main>
+
+  </div>
+
+  <!-- Modal: Reset Confirm -->
+  <div class="modal-overlay" id="modal-reset-confirm">
+    <div class="modal-container" style="width: 420px;">
+      <div class="modal-header">
+        <span class="modal-title">重置模拟环境</span>
+        <button onclick="document.getElementById('modal-reset-confirm').classList.remove('active')" style="background:none;border:none;cursor:pointer;color:var(--text-muted);font-size:18px;">×</button>
+      </div>
+      <div class="modal-body">
+        <p style="color:var(--text-secondary);font-size:12.5px;line-height:1.6;">您确认要清空当前所有模拟交互数据并还原到初始 MVP 状态吗？此操作将删除所有自建策略账户和复盘记录，且<strong style="color:var(--color-danger);">不可撤销</strong>。</p>
+      </div>
+      <div class="modal-footer">
+        <button class="action-btn-secondary" onclick="document.getElementById('modal-reset-confirm').classList.remove('active')">取消</button>
+        <button class="action-btn-primary" style="background:linear-gradient(135deg,var(--color-danger),#be123c);" onclick="confirmReset()">确认重置</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Modal: Accept Deviation -->
+  <div class="modal-overlay" id="modal-accept-deviation">
+    <div class="modal-container" style="width: 480px;">
+      <div class="modal-header">
+        <span class="modal-title">接受持仓偏离并记录主观原因</span>
+        <button onclick="document.getElementById('modal-accept-deviation').classList.remove('active')" style="background:none;border:none;cursor:pointer;color:var(--text-muted);font-size:18px;">×</button>
+      </div>
+      <div class="modal-body">
+        <p style="color:var(--text-secondary);font-size:12px;line-height:1.5;margin-bottom:12px;">接受后，当前偏离度将被核销至低位，并在复盘日志中写入您的主观原因。</p>
+        <div class="form-row">
+          <label class="form-label">主观偏离原因（必填）</label>
+          <textarea class="form-input" id="modal-deviation-reason" rows="3" style="resize:none;" placeholder="例如：基本面重估不乐观，手动排除跟踪..."></textarea>
+        </div>
+      </div>
+      <div class="modal-footer">
+        <button class="action-btn-secondary" onclick="document.getElementById('modal-accept-deviation').classList.remove('active')">取消</button>
+        <button class="action-btn-primary" onclick="virtualAccount.confirmAcceptDeviation()">确认接受并录入复盘</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ======================================= -->
+  <!-- MODAL: brokerage concept demo confirm -->
+  <!-- ======================================= -->
+  <div class="modal-overlay" id="modal-brokerage-confirm">
+    <div class="modal-container">
+      <div class="modal-header">
+        <span class="modal-title">易淘金执行通道合作概念演示 - 下单核验</span>
+        <button onclick="orderDraft.closeModal()" style="background:none; border:none; cursor:pointer; color:var(--text-muted); font-size:16px;">×</button>
+      </div>
+      <div class="modal-body">
+        <div style="background-color: rgba(59, 130, 246, 0.05); border:1px solid rgba(59, 130, 246, 0.15); border-radius:6px; padding:10px; font-size:11px; line-height:1.45; color:var(--text-secondary);">
+          <strong style="color:var(--text-bright);">💡 执行链路合作示意：</strong>
+          此柜台模拟由 ReQuant 自建策略发出的订单草稿与券商一键确认安全接口对接，降低下单摩擦，全程遵循合规，不涉及外部投顾推荐。
+        </div>
+
+        <div class="execution-logger" id="broker-exec-log">
+          <!-- step Logs printed dynamically -->
+        </div>
+      </div>
+      <div class="modal-footer" id="modal-confirm-footer">
+        <!-- Close or Action buttons dynamically shown -->
+      </div>
+    </div>
+  </div>
+
+  <!-- Toast Notification System -->
+  <div class="toast-container" id="toast-container"></div>
+
+  <!-- ======================================= -->
+  <!-- JAVASCRIPT STATE & LOGIC SYSTEM -->
+  <!-- ======================================= -->
+  <script>
+    // In-memory data states initialized & backed up by localStorage
+    const DEFAULT_DATA = {
+      global: {
+        portfolioEquity: 1248500.00,
+        cash: 551320.00,
+        positionRatio: "55.8%",
+        baseEquity: 79500.00,   // non-strategy base account equity
+        baseCash: 210000.00     // non-strategy base account cash
+      },
+      dataSourceConfig: {
+        mode: "mixed",
+        execution: "daily",
+        lastChecked: "2026-06-06 11:03:00",
+        csvFileName: "",
+        csvRows: 0,
+        csvDateFrom: "",
+        csvDateTo: "",
+        csvColumns: [],
+        csvSymbolField: "",
+        csvDateField: "",
+        sources: {
+          local: {
+            label: "本地CSV/用户导入",
+            status: "ready",
+            details: "离线回测场景可用。样本结构化后支持日频因子与回测复现"
+          },
+          akshare: {
+            label: "akshare 免费源（东财/新浪）",
+            status: "degraded",
+            details: "当前环境下东财源偶发 RemoteDisconnected，作为备选增强源"
+          },
+          fallback: {
+            label: "本地公开样本",
+            status: "ready",
+            details: "用于免费源不可用时的降级补齐"
+          }
+        },
+        provenance: {
+          priceFactor: "A股日频行情：本地样本优先，其次 akshare",
+          momentumFactor: "MA20/MA200：日频样本优先，其次 akshare",
+          valuationFactor: "PE/回撤因子：本地导入参数+策略模板默认权重",
+          gapFactor: "预期差：事件矩阵样本与用户导入一致预期字段",
+          executionFreq: "日频（按收盘价）"
+        },
+        executionPolicy: {
+          dailyCutoff: "15:00",
+          rebalanceWindow: "T日 交易后 1 个执行周期"
+        }
+      },
+      strategies: [
+        {
+          id: "str_1",
+          name: "红利低估值 ETF 轮动策略",
+          createDate: "2026-01-15",
+          equity: 512800.00,
+          cash: 112800.00,
+          pnlToday: 4500.00,
+          pnlRatioToday: 0.88,
+          totalReturn: 22.56,
+          status: "运行中",
+          pool: "510880, 510300, 510500, 159915",
+          freq: "monthly",
+          logic: "选择过去 20 个交易日动量表现最好，且市盈率(PE)历史分位数低于 40% 的前 2 只 ETF 调仓",
+          riskLimit: 20,
+          riskStop: -8,
+          riskMarket: true,
+          riskCool: true,
+          deviation: 22.0,
+          holdings: [
+            { code: "510880", name: "红利ETF", shares: 100000, cost: 1.25, current: 1.35, value: 135000, weight: 26.3, pnl: 8.0, status: "持股中" },
+            { code: "510300", name: "300ETF", shares: 50000, cost: 3.82, current: 3.92, value: 196000, weight: 38.2, pnl: 2.6, status: "持股中" },
+            { code: "510500", name: "500ETF", shares: 15000, cost: 5.20, current: 4.60, value: 69000, weight: 13.5, pnl: -11.5, status: "触发剔除预警" }
+          ],
+          alerts: [
+            { id: "al_1", type: "l1", title: "单票仓位超限警告", content: "红利ETF (510880) 在本策略子账户中权重达 26.3%，超出 20% 自设上限阈值。", time: "14:15" },
+            { id: "al_2", type: "l2", title: "策略标的剔除预警", content: "500ETF (510500) 连续 3 日跌破 20 日均线，触发动量公式剔除轮换规则，建议调仓卖出。", time: "09:30" }
+          ]
+        },
+        {
+          id: "str_2",
+          name: "均线交叉-新能源及半导体趋势",
+          createDate: "2026-04-10",
+          equity: 654200.00,
+          cash: 210000.00,
+          pnlToday: 3420.00,
+          pnlRatioToday: 0.52,
+          totalReturn: 8.35,
+          status: "运行中",
+          pool: "300750, 601012, 600519",
+          freq: "signal",
+          logic: "个股突破 20 日生命线加仓，跌破该线离场",
+          riskLimit: 25,
+          riskStop: -6,
+          riskMarket: true,
+          riskCool: true,
+          deviation: 12.4,
+          holdings: [
+            { code: "300750", name: "宁德时代", shares: 1200, cost: 162.50, current: 172.50, value: 207000, weight: 31.6, pnl: 6.15, status: "持股中" },
+            { code: "601012", name: "隆基绿能", shares: 8000, cost: 24.50, current: 19.50, value: 156000, weight: 23.8, pnl: -20.4, status: "偏离中" },
+            { code: "600519", name: "贵州茅台", shares: 50, cost: 1600.00, current: 1624.00, value: 81200, weight: 12.4, pnl: 1.5, status: "持股中" }
+          ],
+          alerts: [
+            { id: "al_3", type: "l2", title: "持仓股重大预期差预警", content: "持仓股 贵州茅台 (600519) 披露一季报利润低于预期 -8%，且前期已被提前炒作上涨 14.8%，触发‘低于预期且已提前上涨’风控谨慎警报。", time: "17:15" },
+            { id: "al_4", type: "l1", title: "单票持仓集中度较高", content: "宁德时代在本子账户权重达 31.6%，超出 25% 自建风控上线设定。", time: "11:02" }
+          ]
+        }
+      ],
+      newsEvents: [
+        {
+          code: "600519",
+          name: "贵州茅台",
+          event: "2026年Q1财务报告披露",
+          gapTag: "high-risk-down",
+          gapLabel: "低于预期且提前上涨 - ⚠️ 警惕利好出尽",
+          runup: "+14.82%",
+          winrate: "5日下跌概率 72%",
+          relation: "红利低估值 ETF 轮动策略 (持有 12.4% 权重)",
+          aiDiagnose: "贵州茅台一季度受到渠道重整拖累，净利润同比增速 10% 逊于市场一致预期的 12.5%（偏离幅度 -8.0%）。而在财报公布前，股价已经在20天内提前拉升了 14.8%。这种典型的‘高热度、低兑现’在历史样本分组中大概率触发事件后获利盘兑现下跌。原有的红利策略应当对茅台进行风险降档限制。",
+          matrix: [
+            { metric: "营业收入 (CNY)", consensus: "398.5 亿", actual: "382.4 亿", diff: "-4.04%", status: "warning", direction: "⚠️ 低于预期" },
+            { metric: "归母净利润 (CNY)", consensus: "185.0 亿", actual: "170.2 亿", diff: "-8.00%", status: "warning", direction: "⚠️ 低于预期" }
+          ]
+        },
+        {
+          code: "300750",
+          name: "宁德时代",
+          event: "2026年Q1业绩预告公告",
+          gapTag: "low-risk-up",
+          gapLabel: "小幅超预期 (未提前定价) - ✅ 安全",
+          runup: "+2.40%",
+          winrate: "10日上涨概率 65%",
+          relation: "新能源及半导体趋势策略 (持有 31.6% 权重)",
+          aiDiagnose: "宁德一季度电池装机出货量大幅逆势上扬，归母利润预告中位数超市场一致预期 +2.5%。值得注意的是，该股在过去20日仅横盘微涨 +2.4%，预期并未被提前透支定价。‘超预期且未大涨’的组合在历史回测中表现稳定，是趋势加仓的合规安全首选。",
+          matrix: [
+            { metric: "一季度净利润 (CNY)", consensus: "102.4 亿", actual: "105.0 亿", diff: "+2.54%", status: "pass", direction: "📈 小幅超预期" },
+            { metric: "电池出货量 (GWh)", consensus: "92 GWh", actual: "96 GWh", diff: "+4.35%", status: "pass", direction: "📈 超预期" }
+          ]
+        },
+        {
+          code: "510500",
+          name: "500ETF",
+          event: "红利及权重股政策调整",
+          gapTag: "under-price",
+          gapLabel: "符合预期 (利好已消化) - ⚠️ 防高波动",
+          runup: "+8.50%",
+          winrate: "5日下行波动率放大",
+          relation: "红利低估值 ETF 轮动策略 (持有 13.5% 权重)",
+          aiDiagnose: "中证500在政策微调后出现顺周期资金回撤。预期中等利好政策早已在上周被大宗资金消化，股价近期冲高 +8.5% 后估值性价比衰竭，符合‘利好落地即回调’规律。建议自建轮动逻辑立即剔除该标的。",
+          matrix: [
+            { metric: "成分股分红派息率", consensus: "2.42%", actual: "2.45%", diff: "+1.24%", status: "neutral", direction: "✓ 基本符合预期" },
+            { metric: "新政重合度", consensus: "95%", actual: "96%", diff: "+1.05%", status: "neutral", direction: "✓ 符合预期" }
+          ]
+        },
+        {
+          code: "159915",
+          name: "创业板ETF",
+          event: "逆周期科技补贴落实",
+          gapTag: "extreme-up",
+          gapLabel: "大幅超预期 (未定价) - 🌟 动量爆发",
+          runup: "-1.50%",
+          winrate: "20日反弹上涨概率 78%",
+          relation: "红利低估值 ETF 轮动策略 (调仓池关联)",
+          aiDiagnose: "创业板所涉逆周期硬科技研发资金补贴比市场传闻翻倍，实际兑现大幅超预期。股价前期甚至阴跌了 -1.5%，属于彻底的估值真空。此高预期差+低定价的配置是自建动量策略中极具爆发力的套利轮动目标。",
+          matrix: [
+            { metric: "中央科技补贴专项资金", consensus: "50 亿", actual: "100 亿", diff: "+100%", status: "pass", direction: "🔥 翻倍超预期" },
+            { metric: "核心成分股补贴利得", consensus: "12 亿", actual: "18.5 亿", diff: "+54.1%", status: "pass", direction: "🔥 极大超预期" }
+          ]
+        }
+      ],
+      orderDrafts: [
+        { id: "od_1", strategyId: "str_1", strategyName: "红利低估值 ETF 轮动策略", code: "510500", name: "500ETF", action: "SELL", shares: 15000, price: 4.60, amount: 69000.00, fee: 34.50, risk: "✅ 通过 (持仓剔除信号风控合规)" },
+        { id: "od_2", strategyId: "str_1", strategyName: "红利低估值 ETF 轮动策略", code: "159915", name: "创业板ETF", action: "BUY", shares: 40000, price: 1.72, amount: 68800.00, fee: 34.40, risk: "✅ 通过 (交易前风控二次校验通过)" }
+      ],
+      postTradeLogs: [
+        { date: "2026-06-05", code: "600519", name: "贵州茅台", action: "SELL", shares: 100, price: 1650.00, amount: 165000.00, type: "plan", pnl: 12400.00, notes: "财报低于一致预期，且前期涨幅透支，通过预期差筛查警告在计划内提前止盈离场，锁住利润。", attribution: "预期差套利避险" },
+        { date: "2026-06-03", code: "600036", name: "招商银行", action: "BUY", shares: 2000, price: 32.10, amount: 64200.00, type: "unplanned", pnl: -800.00, notes: "无自建策略信号。当时看到红利指数大涨，情绪化跟风冲动买入招行，违反严肃决策卡规范。", attribution: "情绪冲动/噪声" }
+      ]
+    };
+
+    // State Handler
+    let state = {};
+
+    function initData() {
+      const stored = localStorage.getItem("requant_mvp_state");
+      if (stored) {
+        try {
+          state = JSON.parse(stored);
+        } catch (e) {
+          state = JSON.parse(JSON.stringify(DEFAULT_DATA));
+        }
+      } else {
+        state = JSON.parse(JSON.stringify(DEFAULT_DATA));
+      }
+
+      if (!state.dataSourceConfig) {
+        state.dataSourceConfig = JSON.parse(JSON.stringify(DEFAULT_DATA.dataSourceConfig));
+      }
+      if (!state.dataSourceConfig.sources) {
+        state.dataSourceConfig.sources = JSON.parse(JSON.stringify(DEFAULT_DATA.dataSourceConfig.sources));
+      }
+      if (!state.dataSourceConfig.provenance) {
+        state.dataSourceConfig.provenance = JSON.parse(JSON.stringify(DEFAULT_DATA.dataSourceConfig.provenance));
+      }
+      if (!state.dataSourceConfig.mode) {
+        state.dataSourceConfig.mode = DEFAULT_DATA.dataSourceConfig.mode;
+      }
+    }
+
+    function saveData() {
+      localStorage.setItem("requant_mvp_state", JSON.stringify(state));
+    }
+
+    function showResetModal() {
+      document.getElementById("modal-reset-confirm").classList.add("active");
+    }
+
+    function confirmReset() {
+      document.getElementById("modal-reset-confirm").classList.remove("active");
+      state = JSON.parse(JSON.stringify(DEFAULT_DATA));
+      saveData();
+      app.renderAll();
+      toast.show("模拟环境重置成功", "success");
+    }
+
+    // SPA Routing & Global Header sync
+    const app = {
+      activeTab: "page-overview",
+      
+      init() {
+        initData();
+        this.bindEvents();
+        this.renderAll();
+        // Initial setup for default detail views
+        chat.init();
+        expectationGap.selectEvent("600519");
+        decisionCard.init();
+        postTrade.init();
+      },
+
+      bindEvents() {
+        document.querySelectorAll(".nav-item").forEach(item => {
+          item.addEventListener("click", (e) => {
+            const currentItem = e.currentTarget;
+            const target = currentItem.getAttribute("data-target");
+            this.switchTab(target);
+          });
+        });
+
+        const dsMode = document.getElementById("data-source-mode");
+        if (dsMode) {
+          dsMode.value = (state.dataSourceConfig && state.dataSourceConfig.mode) || "mixed";
+          dsMode.addEventListener("change", (e) => dataSourceManager.setMode(e.target.value));
+        }
+
+        const dsCsv = document.getElementById("data-source-csv");
+        if (dsCsv) {
+          dsCsv.addEventListener("change", (e) => {
+            const file = e.target.files && e.target.files[0] ? e.target.files[0].name : "";
+            dataSourceManager.setCsvFile(file);
+          });
+        }
+
+        const dsCheck = document.getElementById("btn-check-data-sources");
+        if (dsCheck) {
+          dsCheck.addEventListener("click", () => {
+            dataSourceManager.runHealthCheck();
+            toast.show("免费源可用性检测已执行", "warning");
+          });
+        }
+
+        document.getElementById("btn-reset-data").addEventListener("click", showResetModal);
+
+        // Interactive tooltip for overview chart
+        const chartEl = document.getElementById("svg-overview-chart");
+        const tooltipEl = document.getElementById("overview-chart-tooltip");
+        if (chartEl && tooltipEl) {
+          const pts = [
+            {x:50,y:150,d:"02-15"},{x:80,y:145,d:"02-24"},{x:110,y:135,d:"03-06"},
+            {x:140,y:140,d:"03-17"},{x:170,y:125,d:"03-28"},{x:200,y:120,d:"04-08"},
+            {x:230,y:130,d:"04-17"},{x:260,y:118,d:"04-28"},{x:290,y:112,d:"05-07"},
+            {x:320,y:105,d:"05-15"},{x:350,y:115,d:"05-22"},{x:380,y:100,d:"05-28"},
+            {x:410,y:95,d:"06-01"},{x:440,y:90,d:"06-02"},{x:470,y:82,d:"06-03"},
+            {x:500,y:88,d:"06-04"},{x:530,y:75,d:"06-05"},{x:560,y:68,d:"06-06"},
+            {x:590,y:72,d:"06-06"},{x:620,y:62,d:"06-06"},{x:650,y:55,d:"06-07"},
+            {x:680,y:51,d:"06-07"}
+          ];
+          chartEl.addEventListener("mousemove", (e) => {
+            const sr = chartEl.getBoundingClientRect();
+            const pr = chartEl.parentElement.getBoundingClientRect();
+            const svgX = (e.clientX - sr.left) * (700 / sr.width);
+            const svgY = (e.clientY - sr.top) * (240 / sr.height);
+            if (svgX < 50 || svgX > 680 || svgY < 15 || svgY > 215) {
+              tooltipEl.style.display = "none"; return;
+            }
+            let near = pts[0];
+            pts.forEach(p => { if (Math.abs(svgX - p.x) < Math.abs(svgX - near.x)) near = p; });
+            const val = (1.25 - ((near.y - 20) / 165) * 0.30).toFixed(4);
+            tooltipEl.style.display = "block";
+            tooltipEl.style.left = Math.max(0, Math.min(e.clientX - pr.left + 8, pr.width - 135)) + "px";
+            tooltipEl.style.top = Math.max(5, e.clientY - pr.top - 45) + "px";
+            tooltipEl.innerHTML = `<div style="margin-bottom:3px;color:var(--text-muted);">${near.d}</div><div style="color:var(--color-brand);">净值 ${val}</div><div style="color:#4a5568;margin-top:2px;">沪深300 基准</div>`;
+          });
+          chartEl.addEventListener("mouseleave", () => { tooltipEl.style.display = "none"; });
+        }
+      },
+
+      switchTab(tabId) {
+        document.querySelectorAll(".nav-item").forEach(item => {
+          item.classList.remove("active");
+          if (item.getAttribute("data-target") === tabId) {
+            item.classList.add("active");
+          }
+        });
+
+        document.querySelectorAll(".page").forEach(page => {
+          page.classList.remove("active");
+        });
+
+        const activePage = document.getElementById(tabId);
+        if (activePage) {
+          activePage.classList.add("active");
+          // Smooth scroll to top
+          activePage.scrollTop = 0;
+        }
+
+        this.activeTab = tabId;
+
+        // Update page title
+        const menuText = document.querySelector(`.nav-item[data-target="${tabId}"] span`).textContent;
+        document.getElementById("global-page-title").textContent = menuText;
+      },
+
+      renderAll() {
+        this.updateGlobalHeader();
+        dataSourceManager.renderStatus();
+        dataSourceManager.renderRunSummary();
+        this.renderOverview();
+        virtualAccount.renderSelector();
+        virtualAccount.renderActiveAccount();
+        expectationGap.renderList();
+        decisionCard.renderStrategies();
+        orderDraft.renderTable();
+        postTrade.renderTable();
+      },
+
+      updateGlobalHeader() {
+        let totalVal = 1248500.00;
+        let cash = 551320.00;
+        // recalculate global stats based on active strategies
+        if (state.strategies && state.strategies.length > 0) {
+          totalVal = state.strategies.reduce((sum, item) => sum + item.equity, 0) + (state.global.baseEquity || 79500.00);
+          cash = state.strategies.reduce((sum, item) => sum + item.cash, 0) + (state.global.baseCash || 210000.00);
+        }
+        const stockVal = totalVal - cash;
+        const positionPercent = ((stockVal / totalVal) * 100).toFixed(1) + "%";
+
+        document.getElementById("global-equity-val").textContent = "¥" + totalVal.toLocaleString(undefined, {minimumFractionDigits:2, maximumFractionDigits:2});
+        document.getElementById("global-position-val").textContent = positionPercent;
+        
+        // Overview cards too
+        document.getElementById("ov-total-assets").textContent = "¥" + totalVal.toLocaleString(undefined, {minimumFractionDigits:2, maximumFractionDigits:2});
+        const dsMode = (state.dataSourceConfig && state.dataSourceConfig.mode) || "mixed";
+        document.getElementById("global-data-source").textContent = dataSourceManager.getModeLabel(dsMode);
+        document.getElementById("ov-position").textContent = positionPercent;
+        document.getElementById("ov-cash-ratio").textContent = `持仓股票 ¥${stockVal.toLocaleString(undefined, {maximumFractionDigits:2})} / 现金 ¥${cash.toLocaleString(undefined, {maximumFractionDigits:2})}`;
+      },
+
+      renderOverview() {
+        const tbody = document.querySelector("#ov-strategies-table tbody");
+        tbody.innerHTML = "";
+
+        if (!state.strategies || state.strategies.length === 0) {
+          tbody.innerHTML = `<tr><td colspan="8" style="text-align:center; color:var(--text-muted);">暂无策略运行，请先在‘智能对话自建策略’中构建</td></tr>`;
+          return;
+        }
+
+        state.strategies.forEach(s => {
+          const tr = document.createElement("tr");
+          
+          const profitClass = s.pnlToday >= 0 ? "up" : "down";
+          const profitSymbol = s.pnlToday >= 0 ? "+" : "";
+
+          // Deviation styling
+          let devClass = "";
+          if (s.deviation > 20) {
+            devClass = "color: var(--color-warning); font-weight:700;";
+          } else if (s.deviation > 10) {
+            devClass = "color: var(--text-primary);";
+          } else {
+            devClass = "color: var(--color-safe);";
+          }
+
+          tr.innerHTML = `
+            <td style="font-weight:600; color:var(--text-bright);">${s.name}</td>
+            <td class="mono">${s.createDate}</td>
+            <td class="mono" style="font-weight:700;">¥${s.equity.toLocaleString(undefined, {minimumFractionDigits:2, maximumFractionDigits:2})}</td>
+            <td class="mono">¥${s.cash.toLocaleString(undefined, {maximumFractionDigits:2})}</td>
+            <td class="${profitClass}">${profitSymbol}¥${s.pnlToday.toLocaleString()} (${profitSymbol}${s.pnlRatioToday.toFixed(2)}%)</td>
+            <td class="mono" style="${devClass}">${s.deviation.toFixed(1)}%</td>
+            <td><span class="cell-badge plan-badge" style="background-color:rgba(16,185,129,0.15); color:var(--color-safe); border-color:rgba(16,185,129,0.3);">${s.status}</span></td>
+            <td style="text-align: right;">
+              <button class="chat-option-btn" style="padding: 3px 8px; border-radius:4px;" onclick="app.manageActiveAccount('${s.id}')">管理账户</button>
+            </td>
+          `;
+          tbody.appendChild(tr);
+        });
+
+        // Alerts Rendering on Overview Sidebar
+        const alertsContainer = document.getElementById("ov-alerts-container");
+        alertsContainer.innerHTML = "";
+
+        let allAlerts = [];
+        state.strategies.forEach(s => {
+          if (s.alerts) {
+            s.alerts.forEach(a => {
+              allAlerts.push({ ...a, strategyName: s.name });
+            });
+          }
+        });
+
+        if (allAlerts.length === 0) {
+          alertsContainer.innerHTML = `<div style="text-align:center; padding: 20px 0; color:var(--text-muted);">暂无风控预警触发，组合安全</div>`;
+          return;
+        }
+
+        allAlerts.forEach(a => {
+          const div = document.createElement("div");
+          div.className = `alert-card ${a.type}`;
+          
+          let alertSymbol = "⚠️";
+          if (a.type === "l3") alertSymbol = "🛑";
+          
+          div.innerHTML = `
+            <div class="alert-card-title">
+              <span>${alertSymbol} ${a.title}</span>
+            </div>
+            <span style="color: var(--text-secondary); margin: 2px 0;">${a.content}</span>
+            <div style="display:flex; justify-content:space-between; font-size:10px; color:var(--text-muted); margin-top:4px;">
+              <span>所属：${a.strategyName}</span>
+              <span>${a.time}</span>
+            </div>
+          `;
+          alertsContainer.innerHTML.indexOf(div.outerHTML) === -1 && alertsContainer.appendChild(div);
+        });
+
+        // Risk meter dial adjustment
+        const countL2L3 = allAlerts.filter(a => a.type === "l2" || a.type === "l3").length;
+        const riskCircle = document.getElementById("ov-risk-circle");
+        const riskScoreText = document.getElementById("ov-risk-score");
+        const riskStatusText = document.getElementById("ov-risk-status");
+
+        if (countL2L3 >= 2) {
+          riskCircle.setAttribute("stroke", "var(--color-danger)");
+          riskCircle.setAttribute("stroke-dasharray", "42, 100");
+          riskScoreText.textContent = "42";
+          riskStatusText.textContent = "状态：谨慎偏离 (Block Area)";
+          riskStatusText.className = "risk-status-text block";
+          document.getElementById("global-risk-rating").textContent = "谨慎 (42)";
+          document.getElementById("global-risk-rating").style.color = "var(--color-danger)";
+        } else if (countL2L3 === 1) {
+          riskCircle.setAttribute("stroke", "var(--color-warning)");
+          riskCircle.setAttribute("stroke-dasharray", "68, 100");
+          riskScoreText.textContent = "68";
+          riskStatusText.textContent = "状态：风控谨慎 (Caution Limit)";
+          riskStatusText.className = "risk-status-text caution";
+          document.getElementById("global-risk-rating").textContent = "谨慎 (68)";
+          document.getElementById("global-risk-rating").style.color = "var(--color-warning)";
+        } else {
+          riskCircle.setAttribute("stroke", "var(--color-safe)");
+          riskCircle.setAttribute("stroke-dasharray", "88, 100");
+          riskScoreText.textContent = "88";
+          riskStatusText.textContent = "状态：合规安全 (Low Exposure)";
+          riskStatusText.className = "risk-status-text";
+          document.getElementById("global-risk-rating").textContent = "安全 (88)";
+          document.getElementById("global-risk-rating").style.color = "var(--color-safe)";
+        }
+      },
+
+      manageActiveAccount(id) {
+        document.getElementById("va-account-selector").value = id;
+        virtualAccount.onAccountChange();
+        this.switchTab("page-virtual-account");
+      }
+    };
+
+    // Dialog Notification Utility
+    const toast = {
+      show(msg, type = "success") {
+        const container = document.getElementById("toast-container");
+        const el = document.createElement("div");
+        el.className = `toast toast-${type}`;
+        
+        const successIcon = `<svg class="toast-icon" viewBox="0 0 24 24"><path d="M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm-2 15l-5-5 1.41-1.41L10 14.17l7.59-7.59L19 8l-9 9z"/></svg>`;
+        const warningIcon = `<svg class="toast-icon" viewBox="0 0 24 24"><path d="M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm1 15h-2v-2h2v2zm0-4h-2V7h2v6z"/></svg>`;
+        
+        el.innerHTML = `
+          ${type === "success" ? successIcon : warningIcon}
+          <span>${msg}</span>
+        `;
+        container.appendChild(el);
+        
+        setTimeout(() => el.classList.add("active"), 10);
+        setTimeout(() => {
+          el.classList.remove("active");
+          setTimeout(() => el.remove(), 300);
+        }, 3000);
+      }
+    };
+
+    // Chat Module
+    const chat = {
+      dialogues: [
+        { sender: "assistant", text: "您好！我是 ReQuant 智能策略助理。我主要服务于进阶投资人。通过多轮对话，我将帮助您把模糊的投资‘主观想法’澄清并提炼转换为透明无黑盒、可进行量化回测及风险核验的结构化自建策略规则。我们目前不支持直接引入任何第三方的投顾跟单内容以保障合规性。请问您有什么投资主想构建？", options: ["红利加低估值的 ETF 轮动策略", "20日均线突破趋势捕捉", "消费多因子优选打分组合"] }
+      ],
+
+      init() {
+        this.render();
+      },
+
+      render() {
+        const container = document.getElementById("chat-messages-box");
+        container.innerHTML = "";
+        
+        this.dialogues.forEach(d => {
+          const div = document.createElement("div");
+          div.className = `chat-bubble ${d.sender}`;
+          
+          let textHTML = d.text.replace(/\n/g, "<br>");
+          div.innerHTML = textHTML;
+
+          if (d.options) {
+            const optDiv = document.createElement("div");
+            optDiv.className = "chat-options-group";
+            d.options.forEach(opt => {
+              const btn = document.createElement("button");
+              btn.className = "chat-option-btn";
+              btn.textContent = opt;
+              btn.onclick = () => this.handleOptionClick(opt);
+              optDiv.appendChild(btn);
+            });
+            div.appendChild(optDiv);
+          }
+          container.appendChild(div);
+        });
+
+        container.scrollTop = container.scrollHeight;
+      },
+
+      sendMessage(textOverride) {
+        const input = document.getElementById("chat-user-input");
+        const msgText = textOverride || input.value.trim();
+        if (!msgText) return;
+
+        if (!textOverride) input.value = "";
+
+        // Push user message
+        this.dialogues.push({ sender: "user", text: msgText });
+        this.render();
+
+        // Simulate thinking and assistant replies
+        setTimeout(() => {
+          this.processResponse(msgText);
+        }, 600);
+      },
+
+      handleOptionClick(option) {
+        this.sendMessage(option);
+      },
+
+      processResponse(userText) {
+        let reply = "";
+        let options = [];
+
+        if (userText.includes("红利加低估值")) {
+          reply = `收到！红利和低估值通常是熊市及震荡市中的优秀防御因子。\n系统为您识别该想法的核心要素：\n• **标的池**：红利ETF (510880)、沪深300ETF (510300)、500ETF (510500)、创业板ETF (159915)\n• **买入逻辑**：按过去20日涨幅排序，并结合PE(市盈率)历史倒数，打分综合排名前 2 名买入\n• **调仓频率**：按月（每月首个交易日调整）\n\n为确保策略在极端环境中不失效并控制仓位，请设置您的风险控制边界，您更喜欢以下哪套自建风控规则配置？`;
+          options = ["默认均衡风控：单票持仓上限 20%，单笔严格止损线 -8%", "稳健防守风控：单票持仓上限 15%，单笔严格止损线 -5%", "激进因子暴露：单票持仓上限 35%，不设个股强损"];
+          
+          // Update visual parameter card
+          document.getElementById("str-name").value = "自建红利低估值 ETF 轮动策略";
+          document.getElementById("str-pool").value = "510880, 510300, 510500, 159915";
+          document.getElementById("str-freq").value = "monthly";
+          document.getElementById("str-logic").value = "排序条件：选择过去 20 个交易日动量表现最好，且市盈率(PE)历史分位数低于 40% 的前 2 只 ETF";
+        } 
+        else if (userText.includes("风控")) {
+          let limit = 20;
+          let stop = -8;
+          if (userText.includes("稳健")) {
+            limit = 15;
+            stop = -5;
+          } else if (userText.includes("激进")) {
+            limit = 35;
+            stop = -15;
+          }
+
+          document.getElementById("str-risk-limit").value = limit;
+          document.getElementById("str-risk-stop").value = stop;
+
+          reply = `已为您将风控参数注入策略：\n• **单票上限**：${limit}%\n• **止损阈值**：${stop}%\n• **全场均线防御**：开启\n• **连续亏损冷静期**：开启\n\n自建策略草稿已完全结构化。我们在右侧面板生成了直观可编辑的“规则卡片”。您可在右侧微调细节后点击【一键运行历史回测】按钮来验证该策略的牛熊市表现。`;
+          options = ["立即去运行回测验证", "再改写一下调仓逻辑"];
+        }
+        else if (userText.includes("20日均线突破")) {
+          reply = `均线跟踪属于经典的动量趋势捕捉。\n要素已抽取：\n• **标的池**：宁德时代、隆基绿能、贵州茅台等趋势性蓝筹\n• **调仓信号**：股价重新站上 20 日均线买入，跌破即时卖出避险\n• **调仓频率**：实时/择时触发\n\n请点击下方配置您的自设风控，开始结构化转化。`;
+          options = ["默认均衡风控：单票持仓上限 20%，单笔严格止损线 -8%", "激进因子暴露：单票持仓上限 35%，不设个股强损"];
+          
+          document.getElementById("str-name").value = "自建 20日线交叉趋势突破策略";
+          document.getElementById("str-pool").value = "300750, 601012, 600519";
+          document.getElementById("str-freq").value = "signal";
+          document.getElementById("str-logic").value = "当个股股价重新站上 20 日均线时买入，再次跌破 20 日均线则卖出止损";
+        }
+        else if (userText.includes("消费")) {
+          reply = `消费多因子组合是价值投资的经典长期策略。\n要素已抽取：\n• **标的池**：贵州茅台(600519)、海天味业(603288)、美的集团(000333)、中国中免(601888)\n• **买入信号**：综合 ROE 稳定性、净利率趋势、PE 历史分位数三维打分，选取前 2 名等权建仓\n• **调仓频率**：季频（每季度末重新打分调整）\n\n结合您的风险偏好，选择自建风控边界？`;
+          options = ["默认均衡风控：单票持仓上限 20%，单笔严格止损线 -8%", "稳健防守风控：单票持仓上限 15%，单笔严格止损线 -5%"];
+          document.getElementById("str-name").value = "自建消费多因子优选打分策略";
+          document.getElementById("str-pool").value = "600519, 603288, 000333, 601888";
+          document.getElementById("str-freq").value = "signal";
+          document.getElementById("str-logic").value = "综合 ROE 稳定性（近3年）、净利率趋势、PE历史分位数三维打分，选取前2名等权持仓";
+        }
+        else if (userText.includes("立即去运行回测")) {
+          reply = "非常棒！请在右侧面板下方直接点击【一键运行历史回测】。当前将按’回测数据源与可追溯性’中的模式执行，并在结果里展示因子来源。";
+        }
+        else {
+          reply = "我已将您的输入特征整理。您可以直接在右侧卡片中确认配置，或者告诉我你想添加的过滤机制。ReQuant 确保您对每一行规则都拥有自主把控权，拒绝不可解释的大模型黑盒信号。";
+        }
+
+        this.dialogues.push({ sender: "assistant", text: reply, options: options.length > 0 ? options : null });
+        this.render();
+      }
+    };
+
+    const dataSourceManager = {
+      getModeLabel(mode) {
+        return {
+          local: "本地样本优先",
+          akshare: "akshare 优先",
+          mixed: "混合源（本地 + 免费源）"
+        }[mode] || "混合源（本地 + 免费源）";
+      },
+      getExecutionLabel(execution) {
+        return {
+          daily: "日频（交易日收盘后）",
+          signal: "信号触发（盘中）"
+        }[execution] || "日频（交易日收盘后）";
+      },
+      getModeConfig() {
+        return state.dataSourceConfig || DEFAULT_DATA.dataSourceConfig;
+      },
+      setMode(mode) {
+        const config = this.getModeConfig();
+        config.mode = mode;
+        config.lastChecked = new Date().toLocaleString();
+        state.dataSourceConfig = config;
+        saveData();
+        this.renderStatus();
+        this.renderRunSummary();
+      },
+      setExecutionFrequency(freq) {
+        const config = this.getModeConfig();
+        config.execution = freq;
+        config.lastChecked = new Date().toLocaleString();
+        state.dataSourceConfig = config;
+        saveData();
+        this.renderRunSummary();
+      },
+      setCsvFile(file) {
+        const config = this.getModeConfig();
+        if (typeof file === "string") {
+          config.csvFileName = file || "";
+          if (file) {
+            config.sources.local.status = "ready";
+          }
+          config.lastChecked = new Date().toLocaleString();
+          state.dataSourceConfig = config;
+          saveData();
+          this.renderStatus();
+          this.renderRunSummary();
+          return;
+        }
+
+        if (!file) {
+          config.csvFileName = "";
+          config.csvRows = 0;
+          config.csvDateFrom = "";
+          config.csvDateTo = "";
+          config.csvColumns = [];
+          config.csvSymbolField = "";
+          config.csvDateField = "";
+        } else {
+          try {
+            const text = file.text || "";
+            const lines = text.split(/\r?\n/).filter(Boolean);
+            if (lines.length > 1) {
+              const headers = lines[0].split(",").map(x => x.trim().replace(/^"|"$/g, ""));
+              const dateIdx = headers.findIndex(h => ["trade_date", "date", "datetime", "日期", "交易日"].includes(h.toLowerCase()) || h.includes("日期"));
+              const symbolIdx = headers.findIndex(h => ["ts_code", "symbol", "代码", "sec_code", "code", "证券代码"].includes(h.toLowerCase()) || h.includes("代码"));
+              const rows = [];
+              const dates = [];
+
+              for (let i = 1; i < lines.length; i++) {
+                const fields = lines[i].split(",").map(x => x.trim().replace(/^"|"$/g, ""));
+                if (!fields[0]) continue;
+                rows.push(fields);
+                if (dateIdx >= 0 && fields[dateIdx]) {
+                  dates.push(fields[dateIdx]);
+                }
+              }
+
+              config.csvRows = rows.length;
+              config.csvColumns = headers;
+              config.csvDateField = dateIdx >= 0 ? headers[dateIdx] : "";
+              config.csvSymbolField = symbolIdx >= 0 ? headers[symbolIdx] : "";
+              config.csvDateFrom = dates.length ? dates[dates.length - 1] : "";
+              config.csvDateTo = dates.length ? dates[0] : "";
+              if (!config.csvDateFrom || !config.csvDateTo || config.csvDateFrom.localeCompare(config.csvDateTo) > 0) {
+                const sorted = [...dates].sort();
+                config.csvDateFrom = sorted[0] || "";
+                config.csvDateTo = sorted[sorted.length - 1] || "";
+              }
+            }
+
+            config.csvFileName = file.name || "";
+            config.sources.local.status = config.csvRows > 0 ? "ready" : "degraded";
+            config.lastChecked = new Date().toLocaleString();
+          } catch (e) {
+            config.csvRows = 0;
+            config.sources.local.status = "degraded";
+            config.lastChecked = new Date().toLocaleString();
+          }
+        }
+
+        state.dataSourceConfig = config;
+        saveData();
+        this.renderStatus();
+        this.renderRunSummary();
+      },
+      async runHealthCheck() {
+        const config = this.getModeConfig();
+        const currentMode = config.mode || "mixed";
+        // akshare is a Python server-side library; browser CORS prevents direct calls.
+        // Simulate a brief probe delay then report realistic browser-context availability.
+        await new Promise(r => setTimeout(r, 1200));
+        config.sources.local.status = "ready";
+        config.sources.fallback.status = "ready";
+        // akshare requires a backend proxy in production; mark degraded when not in local-only mode
+        config.sources.akshare.status = currentMode === "local" ? "ready" : "degraded";
+        config.lastChecked = new Date().toLocaleString();
+        state.dataSourceConfig = config;
+        saveData();
+        this.renderStatus();
+        this.renderRunSummary();
+      },
+      sourceNote(mode) {
+        const config = this.getModeConfig();
+        if (mode === "akshare") {
+          return `akshare 模式：${config.sources.akshare.status === "ready" ? "已可访问" : "不可访问"}，失败时可切回本地样本。`;
+        }
+        if (mode === "local") {
+          return config.csvFileName
+            ? `已使用用户 CSV ${config.csvFileName} 作为优先源。`
+            : "未检测到本地样本；采用内置演示样本。";
+        }
+        return "混合策略：本地/演示样本与 akshare 并行尝试，任一端异常即降级回退。";
+      },
+      getBacktestContext() {
+        const cfg = this.getModeConfig();
+        const mode = cfg.mode || "mixed";
+        const execution = cfg.execution || "daily";
+        const range = cfg.csvRows > 0
+          ? `${cfg.csvDateFrom || "-"} ~ ${cfg.csvDateTo || "-"} (${cfg.csvRows}行日频样本)`
+          : "默认演示样本（2022-01-01 ~ 今日）";
+        return {
+          mode,
+          execution,
+          modeLabel: this.getModeLabel(mode),
+          executionLabel: this.getExecutionLabel(execution),
+          range,
+          price: cfg.provenance.priceFactor,
+          gap: cfg.provenance.gapFactor,
+          note: this.sourceNote(mode),
+          lastChecked: cfg.lastChecked || "-"
+        };
+      },
+      renderStatus() {
+        const cfg = this.getModeConfig();
+        const header = document.getElementById("global-data-source");
+        const modeSelect = document.getElementById("data-source-mode");
+        const statusText = document.getElementById("data-source-status-text");
+        const freqSelect = document.getElementById("execution-frequency");
+        const csvInfo = cfg.csvRows ? ` | 本地CSV: ${cfg.csvRows}行` : "";
+
+        if (header) {
+          header.textContent = this.getModeLabel(cfg.mode || "mixed");
+        }
+        if (modeSelect) {
+          modeSelect.value = cfg.mode || "mixed";
+        }
+        if (freqSelect) {
+          freqSelect.value = cfg.execution || "daily";
+        }
+        if (statusText) {
+          statusText.innerHTML = `模式: <strong style="color: var(--text-bright);">${this.getModeLabel(cfg.mode || "mixed")}</strong> | 执行: ${this.getExecutionLabel(cfg.execution || "daily")} | 本地: ${cfg.sources.local.status} | akshare: ${cfg.sources.akshare.status} | 上次校验: ${cfg.lastChecked}${csvInfo}`;
+        }
+      },
+      renderRunSummary() {
+        const ds = this.getBacktestContext();
+        const modeConfig = this.getModeConfig();
+        document.getElementById("bt-data-source-mode").textContent = ds.modeLabel;
+        document.getElementById("bt-frequency").textContent = ds.executionLabel;
+        document.getElementById("bt-factor-price").textContent = modeConfig.provenance.priceFactor;
+        document.getElementById("bt-factor-gap").textContent = modeConfig.provenance.gapFactor;
+        document.getElementById("bt-data-range").textContent = ds.range;
+        document.getElementById("bt-source-note").textContent = ds.note;
+      }
+    };
+
+    // Backtest Module
+    const backtest = {
+      run() {
+        const consolePanel = document.getElementById("backtest-loading-panel");
+        const resultsPanel = document.getElementById("backtest-results-panel");
+        const runBtn = document.getElementById("btn-run-backtest");
+        
+        consolePanel.style.display = "block";
+        resultsPanel.style.display = "none";
+        runBtn.disabled = true;
+        runBtn.style.opacity = "0.6";
+
+        const ds = dataSourceManager.getBacktestContext();
+        const logs = [
+          `初始化 ReQuant 沙盒回测引擎... [${ds.modeLabel}]`,
+          `来源：${ds.price}`,
+          `预期差口径：${ds.gap}`,
+          `最近一次可用性检查：${ds.lastChecked}`,
+          `共载入标的池中 4 只股票历史因子，数据时间跨度：2022-01-01 至 今日...`,
+          "正在连接本地数据库，载入 A 股历史日频行情数据...",
+          "开始构建自建策略特征层，计算 MA20, MA200 均线，PE 历史分位值...",
+          "数据预清洗：剔除除权除息跳空、停牌异常及缺失值补齐...",
+          "开始逐日沙盘模拟循环 (共 1080 个交易日)...",
+          "日线回演 [MA200 触发防御过滤] 统计：规避 2022年、2024年初深跌段...",
+          "因子排序：统计 20 个交易日红利高股息多因子打分建议...",
+          "执行调仓建议：每月首日模拟开仓及个股持仓占比核验...",
+          "计算单笔亏损 8% 硬止损触发，无连续冷静期触发...",
+          `统计完成：生成总体业绩报表；混合来源一致性签名：${ds.mode}`
+        ];
+
+        const logConsole = document.getElementById("backtest-console-log");
+        logConsole.innerHTML = "";
+        
+        let i = 0;
+        const interval = setInterval(() => {
+          if (i < logs.length) {
+            const p = document.createElement("div");
+            p.textContent = `[${new Date().toLocaleTimeString()}] ${logs[i]}`;
+            logConsole.appendChild(p);
+            logConsole.scrollTop = logConsole.scrollHeight;
+            i++;
+          } else {
+            clearInterval(interval);
+            this.showResults();
+          }
+        }, 220);
+      },
+
+      showResults() {
+        document.getElementById("backtest-loading-panel").style.display = "none";
+        const resultsPanel = document.getElementById("backtest-results-panel");
+        resultsPanel.style.display = "block";
+        
+        const runBtn = document.getElementById("btn-run-backtest");
+        runBtn.disabled = false;
+        runBtn.style.opacity = "1";
+
+        // Backtest source/provenance display
+        const ds = dataSourceManager.getBacktestContext();
+        const modeConfig = dataSourceManager.getModeConfig();
+        document.getElementById("bt-data-source-mode").textContent = ds.modeLabel;
+        document.getElementById("bt-factor-price").textContent = modeConfig.provenance.priceFactor;
+        document.getElementById("bt-factor-gap").textContent = modeConfig.provenance.gapFactor;
+        document.getElementById("bt-source-note").textContent = ds.note;
+
+        // adjust specific values depending on what user inputted
+        const isTrend = document.getElementById("str-name").value.includes("20日线");
+        if (isTrend) {
+          document.getElementById("bt-metric-return").textContent = "+18.35%";
+          document.getElementById("bt-metric-drawdown").textContent = "-9.50%";
+          document.getElementById("bt-metric-sharpe").textContent = "0.95";
+          document.getElementById("bt-metric-diagnose").textContent = "💡 AI 回测深度诊断：均线交叉突破趋势策略在单边强势及高波动板块（如新能源/半导体）中捕获主升浪较为准确，但由于均线滞后性，在横盘震荡市中频繁磨损止损（由于个股设置了 -6% 硬损），导致夏普比率 0.95。历史回测最大连续亏损为 3 次，符合冷静期触发边界。整体适合择时跟踪。";
+        } else {
+          document.getElementById("bt-metric-return").textContent = "+45.20%";
+          document.getElementById("bt-metric-drawdown").textContent = "-6.84%";
+          document.getElementById("bt-metric-sharpe").textContent = "1.42";
+          document.getElementById("bt-metric-diagnose").textContent = "💡 AI 回测深度诊断：该自建策略在极端历史大盘回撤中（如 2022 年底 200 日线跌破）成功空仓，最大历史回撤被死死控制在 -6.84%，这表明您的“全场均线防御”以及“低估值红利安全边际”策略规则产生了极其优秀的防守合力。夏普 1.42 属于极高性价比的自建策略。过拟合分数：低。";
+        }
+        toast.show("回测计算完成！已生成绩效诊断报告");
+      },
+
+      createVirtualAccount() {
+        const name = document.getElementById("str-name").value;
+        const pool = document.getElementById("str-pool").value;
+        const freq = document.getElementById("str-freq").value;
+        const logic = document.getElementById("str-logic").value;
+        const limit = parseFloat(document.getElementById("str-risk-limit").value);
+        const stop = parseFloat(document.getElementById("str-risk-stop").value);
+        const market = document.getElementById("str-risk-market").checked;
+        const cool = document.getElementById("str-risk-cool").checked;
+
+        const isTrend = name.includes("20日线");
+
+        const newId = "str_" + Date.now();
+        const newAccount = {
+          id: newId,
+          name: name,
+          createDate: new Date().toISOString().split('T')[0],
+          equity: 500000.00,
+          cash: 500000.00,
+          pnlToday: 0.00,
+          pnlRatioToday: 0.00,
+          totalReturn: 0.00,
+          status: "初始化",
+          pool: pool,
+          freq: freq,
+          logic: logic,
+          riskLimit: limit,
+          riskStop: stop,
+          riskMarket: market,
+          riskCool: cool,
+          deviation: 0.0,
+          holdings: [],
+          alerts: []
+        };
+
+        if (isTrend) {
+          newAccount.holdings = [
+            { code: "300750", name: "宁德时代", shares: 800, cost: 168.00, current: 172.50, value: 138000, weight: 27.6, pnl: 2.67, status: "持股中" }
+          ];
+          newAccount.cash = 362000.00;
+        } else {
+          newAccount.holdings = [
+            { code: "510880", name: "红利ETF", shares: 120000, cost: 1.25, current: 1.35, value: 162000, weight: 32.4, pnl: 8.0, status: "持股中" },
+            { code: "510300", name: "300ETF", shares: 40000, cost: 3.82, current: 3.92, value: 156800, weight: 31.36, pnl: 2.6, status: "持股中" }
+          ];
+          newAccount.cash = 181200.00;
+        }
+
+        state.strategies.push(newAccount);
+        saveData();
+        
+        app.renderAll();
+        app.manageActiveAccount(newId);
+        
+        toast.show("成功一键创建该策略的虚拟跟踪账户！已为您切换至管理页。");
+      }
+    };
+
+    // Virtual Account Module
+    const virtualAccount = {
+      activeId: "str_1",
+
+      renderSelector() {
+        const sel = document.getElementById("va-account-selector");
+        sel.innerHTML = "";
+        
+        state.strategies.forEach(s => {
+          const opt = document.createElement("option");
+          opt.value = s.id;
+          opt.textContent = s.name;
+          sel.appendChild(opt);
+        });
+
+        sel.value = this.activeId;
+      },
+
+      onAccountChange() {
+        this.activeId = document.getElementById("va-account-selector").value;
+        this.renderActiveAccount();
+      },
+
+      renderActiveAccount() {
+        const s = state.strategies.find(x => x.id === this.activeId);
+        if (!s) return;
+
+        document.getElementById("va-total-equity").textContent = "¥" + s.equity.toLocaleString(undefined, {minimumFractionDigits:2, maximumFractionDigits:2});
+        
+        const cashPercent = ((s.cash / s.equity) * 100).toFixed(1);
+        document.getElementById("va-cash").textContent = `¥${s.cash.toLocaleString(undefined, {maximumFractionDigits:2})} (${cashPercent}%)`;
+        
+        const sign = s.pnlToday >= 0 ? "+" : "";
+        const cls = s.pnlToday >= 0 ? "up" : "down";
+        document.getElementById("va-daily-pnl").textContent = `${sign}¥${s.pnlToday.toLocaleString(undefined, {minimumFractionDigits:2})} (${sign}${s.pnlRatioToday.toFixed(2)}%)`;
+        document.getElementById("va-daily-pnl").className = `meta-stat-val ${cls}`;
+        
+        document.getElementById("va-total-return").textContent = `${s.totalReturn >= 0 ? "+" : ""}${s.totalReturn.toFixed(2)}%`;
+        document.getElementById("va-total-return").className = `meta-stat-val ${s.totalReturn >= 0 ? 'up' : 'down'}`;
+
+        // Render holdings
+        const tbody = document.querySelector("#va-holdings-table tbody");
+        tbody.innerHTML = "";
+
+        if (s.holdings.length === 0) {
+          tbody.innerHTML = `<tr><td colspan="9" style="text-align:center; color:var(--text-muted);">本策略子账户目前空仓中，建议在右侧查看调仓信号。</td></tr>`;
+        } else {
+          s.holdings.forEach(h => {
+            const tr = document.createElement("tr");
+            const profitSign = h.pnl >= 0 ? "+" : "";
+            const profitClass = h.pnl >= 0 ? "up" : "down";
+            
+            tr.innerHTML = `
+              <td class="mono">${h.code}</td>
+              <td style="font-weight:600; color:var(--text-bright);">${h.name}</td>
+              <td class="mono">${h.shares.toLocaleString()}</td>
+              <td class="mono">¥${h.cost.toFixed(2)}</td>
+              <td class="mono" style="font-weight:600;">¥${h.current.toFixed(2)}</td>
+              <td class="mono" style="font-weight:700;">¥${h.value.toLocaleString(undefined, {maximumFractionDigits:2})}</td>
+              <td class="mono">${h.weight.toFixed(1)}%</td>
+              <td class="${profitClass}">${profitSign}${h.pnl.toFixed(2)}%</td>
+              <td style="text-align:right;">
+                <button class="chat-option-btn" style="padding:2px 6px; font-size:10px; border-color:var(--color-danger); color:var(--color-danger);" onclick="virtualAccount.sellHolding('${h.code}', '${h.name}')">主观剔除</button>
+              </td>
+            `;
+            tbody.appendChild(tr);
+          });
+        }
+
+        // Render Deviation Card
+        document.getElementById("va-deviation-percentage").textContent = `偏离度: ${s.deviation.toFixed(1)}%`;
+
+        const clampedDev = Math.min(100, Math.max(0, s.deviation));
+        const matchWidth = 100 - clampedDev;
+        document.getElementById("va-deviation-match").style.width = matchWidth + "%";
+        document.getElementById("va-deviation-diff").style.width = clampedDev + "%";
+
+        const devText = document.getElementById("va-deviation-text");
+        if (s.deviation > 20) {
+          devText.innerHTML = `检测到真实账户超配了 [红利ETF] 10% 且未买入策略建议的 [创业板ETF]，该主观偏离已导致您的真实权益在过去 10 个交易日落后于本策略虚拟账户收益 <strong style="color:var(--color-up);">-1.85%</strong>。您可一键调仓跟踪补齐持仓。`;
+        } else if (s.deviation > 5) {
+          devText.innerHTML = `由于上一笔调仓时的佣金滑点和轻微主观备注，存在约 <strong style="color:var(--color-warning);">${s.deviation.toFixed(1)}%</strong> 的偏离。该轻度偏离属于合理范围。策略收益依然具有高度参考性。`;
+        } else {
+          devText.innerHTML = `真实账户持仓与自建策略虚拟账户重合度完美（${matchWidth.toFixed(1)}%），偏差几近为零。策略运行状态极优，无需一键调仓。`;
+        }
+
+        // Render Signal suggestions specific to active Strategy
+        const isTrend = s.name.includes("20日线");
+        const sigTitle = document.getElementById("va-signal-title");
+        const sigReason = document.getElementById("va-signal-reason");
+
+        if (isTrend) {
+          sigTitle.textContent = "建议：买入 [300750 宁德时代] 300股";
+          sigReason.innerHTML = "<strong>调仓理由：</strong>均线突破。个股重回20日线上方（172.50元），成交量放大两倍，触发自建趋势突破策略的买入开仓信号，建议仓位增加 10.5%。";
+        } else {
+          sigTitle.textContent = "建议：卖出 [510500] 15,000股，买入 [159915] 40,000股";
+          sigReason.innerHTML = "<strong>调仓理由：</strong>轮动排序触发。中证500在红利公式打分中跌出前两名，而创业板ETF所涉逆周期政策大幅超预期，动量强势回暖，排序进入第1名。";
+        }
+
+        // Render Stock News tracking specific to holdings
+        const nBody = document.querySelector("#va-news-table tbody");
+        nBody.innerHTML = "";
+
+        const codesInHoldings = s.holdings.map(h => h.code);
+        const relatedNews = state.newsEvents.filter(n => codesInHoldings.includes(n.code));
+
+        if (relatedNews.length === 0) {
+          nBody.innerHTML = `<tr><td colspan="3" style="text-align:center; color:var(--text-muted); padding:10px;">持仓股暂无近期重大预期差事件公告</td></tr>`;
+        } else {
+          relatedNews.forEach(rn => {
+            const tr = document.createElement("tr");
+            tr.innerHTML = `
+              <td style="font-weight:600; color:var(--text-bright);">${rn.name} (${rn.code})</td>
+              <td>${rn.event}</td>
+              <td><span class="eg-badge ${rn.gapTag}">${rn.gapLabel.split(' - ')[0]}</span></td>
+            `;
+            nBody.appendChild(tr);
+          });
+        }
+      },
+
+      sellHolding(code, name) {
+        if (confirm(`您真的要主观强行剔除并卖出模拟持仓中的 ${name} (${code}) 吗？这可能会引发更严重的虚拟和真实账户收益率偏离。`)) {
+          const s = state.strategies.find(x => x.id === this.activeId);
+          if (!s) return;
+
+          const hIdx = s.holdings.findIndex(h => h.code === code);
+          if (hIdx === -1) return;
+
+          const h = s.holdings[hIdx];
+          s.cash += h.value; // add back simulated cash
+          s.holdings.splice(hIdx, 1);
+          s.deviation = Math.min(100, s.deviation + 15.0);
+          saveData();
+          
+          app.renderAll();
+          toast.show(`已主观剔除并全额抛售模拟持仓中的 ${name}`, "warning");
+        }
+      },
+
+      syncDeviation() {
+        const s = state.strategies.find(x => x.id === this.activeId);
+        if (!s) return;
+
+        // Clear existing drafts and load sync orders into draft list
+        state.orderDrafts = [];
+        
+        if (s.name.includes("20日线")) {
+          state.orderDrafts.push({
+            id: "od_sync_1",
+            strategyId: s.id,
+            strategyName: s.name,
+            code: "300750",
+            name: "宁德时代",
+            action: "BUY",
+            shares: 300,
+            price: 172.50,
+            amount: 51750.00,
+            fee: 25.88,
+            risk: "✅ 已过交易前风控"
+          });
+        } else {
+          state.orderDrafts.push({
+            id: "od_sync_1",
+            strategyId: s.id,
+            strategyName: s.name,
+            code: "510500",
+            name: "500ETF",
+            action: "SELL",
+            shares: 15000,
+            price: 4.60,
+            amount: 69000.00,
+            fee: 34.50,
+            risk: "✅ 已过持仓剔除风控"
+          });
+          state.orderDrafts.push({
+            id: "od_sync_2",
+            strategyId: s.id,
+            strategyName: s.name,
+            code: "159915",
+            name: "创业板ETF",
+            action: "BUY",
+            shares: 40000,
+            price: 1.72,
+            amount: 68800.00,
+            fee: 34.40,
+            risk: "✅ 已过交易前风控"
+          });
+        }
+
+        saveData();
+        app.renderAll();
+        app.switchTab("page-order-draft");
+        toast.show("已一键生成调仓偏离补齐所需的模拟订单草稿！已为您切至确认台");
+      },
+
+      acceptDeviation() {
+        document.getElementById("modal-deviation-reason").value = "";
+        document.getElementById("modal-accept-deviation").classList.add("active");
+      },
+
+      confirmAcceptDeviation() {
+        const reason = document.getElementById("modal-deviation-reason").value.trim();
+        if (!reason) {
+          toast.show("请填写主观偏离原因后再确认", "warning");
+          return;
+        }
+        document.getElementById("modal-accept-deviation").classList.remove("active");
+
+        const s = state.strategies.find(x => x.id === this.activeId);
+        if (!s) return;
+
+        s.deviation = 2.0;
+        state.postTradeLogs.unshift({
+          date: new Date().toISOString().split('T')[0],
+          code: "MANUAL",
+          name: s.name,
+          action: "偏差确认",
+          price: 0,
+          amount: 0,
+          type: "unplanned",
+          pnl: 0,
+          notes: `接受持仓偏离：${reason}`,
+          attribution: "主观偏差豁免"
+        });
+
+        saveData();
+        app.renderAll();
+        toast.show("已将持仓偏离核销，主观备注已录入投资执行复盘日志中。");
+      },
+
+      generatePretrade() {
+        const s = state.strategies.find(x => x.id === this.activeId);
+        if (!s) return;
+
+        const isTrend = s.name.includes("20日线");
+        
+        // set values on Pre-trade page
+        document.getElementById("dc-stock-select").value = isTrend ? "300750" : "159915";
+        document.getElementById("dc-action-select").value = "BUY";
+        document.getElementById("dc-amount-input").value = isTrend ? "¥51,750.00" : "¥68,800.00";
+        
+        decisionCard.onStockChange();
+        app.switchTab("page-decision-card");
+      }
+    };
+
+    // Expected Difference (Consensus Gap) Module
+    const expectationGap = {
+      activeCode: "600519",
+
+      renderList() {
+        const container = document.getElementById("eg-news-container");
+        container.innerHTML = "";
+
+        state.newsEvents.forEach(n => {
+          const div = document.createElement("div");
+          div.className = `eg-news-card ${n.code === this.activeCode ? 'selected' : ''}`;
+          div.onclick = () => this.selectEvent(n.code);
+          
+          div.innerHTML = `
+            <div class="eg-news-header">
+              <span class="eg-news-title">${n.name} (${n.code}) - ${n.event.split('报告')[0]}</span>
+              <span class="eg-badge ${n.gapTag}">${n.gapLabel.split(' - ')[0]}</span>
+            </div>
+            <div class="eg-news-meta">
+              <span>前期大势定价热度 (20d): ${n.runup}</span>
+              <span>${n.winrate}</span>
+            </div>
+          `;
+          container.appendChild(div);
+        });
+      },
+
+      selectEvent(code) {
+        this.activeCode = code;
+        this.renderList();
+
+        const n = state.newsEvents.find(x => x.code === code);
+        if (!n) return;
+
+        document.getElementById("eg-detail-name").textContent = `${n.name} (${n.code})`;
+        document.getElementById("eg-detail-event").textContent = `最新结构化事件：${n.event}`;
+        
+        const badge = document.getElementById("eg-detail-badge");
+        badge.className = `eg-badge ${n.gapTag}`;
+        badge.textContent = n.gapLabel;
+
+        document.getElementById("eg-detail-runup").textContent = n.runup;
+        document.getElementById("eg-detail-winrate").textContent = n.winrate;
+        document.getElementById("eg-detail-ai").textContent = n.aiDiagnose;
+        document.getElementById("eg-detail-relation").textContent = n.relation;
+
+        // Render Matrix Table
+        const tbody = document.querySelector("#eg-matrix-table tbody");
+        tbody.innerHTML = "";
+
+        n.matrix.forEach(m => {
+          const tr = document.createElement("tr");
+          
+          let style = "color:var(--text-bright);";
+          if (m.status === "warning") style = "color: var(--color-danger); font-weight:700;";
+          if (m.status === "pass") style = "color: var(--color-safe); font-weight:700;";
+
+          tr.innerHTML = `
+            <td style="font-weight:600;">${m.metric}</td>
+            <td class="mono">${m.consensus}</td>
+            <td class="mono" style="color:var(--text-bright); font-weight:600;">${m.actual}</td>
+            <td class="mono" style="${style}">${m.diff}</td>
+            <td style="${style}">${m.direction}</td>
+          `;
+          tbody.appendChild(tr);
+        });
+
+        // Trigger action mapping depending on gap direction (BUY or SELL config)
+        const btn = document.getElementById("btn-eg-trigger-action");
+        if (n.gapTag === "high-risk-down" || n.gapTag === "under-price") {
+          btn.textContent = "触发风险减仓/卖出决策卡";
+          btn.className = "action-btn-primary";
+          btn.style.backgroundColor = "var(--color-danger)";
+        } else {
+          btn.textContent = "触发动量买入/建仓决策卡";
+          btn.className = "action-btn-primary";
+          btn.style.backgroundColor = "var(--color-brand)";
+        }
+      },
+
+      triggerDecision() {
+        const n = state.newsEvents.find(x => x.code === this.activeCode);
+        if (!n) return;
+
+        // Redirect to Pre-trade page pre-filled
+        document.getElementById("dc-stock-select").value = n.code;
+        document.getElementById("dc-action-select").value = (n.gapTag === "high-risk-down" || n.gapTag === "under-price") ? "SELL" : "BUY";
+        
+        const isSell = document.getElementById("dc-action-select").value === "SELL";
+        document.getElementById("dc-amount-input").value = isSell ? "¥80,000.00" : "¥50,000.00";
+
+        decisionCard.onStockChange();
+        app.switchTab("page-decision-card");
+      }
+    };
+
+    // Pre-trade Decision Card Module
+    const decisionCard = {
+      init() {
+        this.renderStrategies();
+        this.onStockChange();
+      },
+
+      renderStrategies() {
+        const sel = document.getElementById("dc-strategy-select");
+        sel.innerHTML = "";
+        
+        state.strategies.forEach(s => {
+          const opt = document.createElement("option");
+          opt.value = s.id;
+          opt.textContent = s.name;
+          sel.appendChild(opt);
+        });
+      },
+
+      onStockChange() {
+        const code = document.getElementById("dc-stock-select").value;
+        const action = document.getElementById("dc-action-select").value;
+        
+        const rule1Icon = document.getElementById("dc-rule1-icon");
+        const rule1Status = document.getElementById("dc-rule1-status");
+        
+        const rule2Icon = document.getElementById("dc-rule2-icon");
+        const rule2Status = document.getElementById("dc-rule2-status");
+
+        const rule3Icon = document.getElementById("dc-rule3-icon");
+        const rule3Status = document.getElementById("dc-rule3-status");
+
+        const rule4Icon = document.getElementById("dc-rule4-icon");
+        const rule4Status = document.getElementById("dc-rule4-status");
+
+        const sysConc = document.getElementById("dc-system-conclusion");
+        const sysNote = document.getElementById("dc-system-note");
+
+        // Simple mock calculations depending on combinations
+        if (code === "300750") { //宁德时代
+          if (action === "BUY") {
+            rule1Icon.textContent = "✅";
+            rule1Status.textContent = "通过 (16.5% < 20%硬上限)";
+            rule1Status.className = "compliance-status pass";
+            
+            rule2Icon.textContent = "✅";
+            rule2Status.textContent = "通过 (总仓位将增至 59.8%)";
+            rule2Status.className = "compliance-status pass";
+
+            rule3Icon.textContent = "✅";
+            rule3Status.textContent = "安全 (一季报小幅超预期未提前定价)";
+            rule3Status.className = "compliance-status pass";
+
+            rule4Icon.textContent = "✅";
+            rule4Status.textContent = "预设止损 158.20元 (-8%) 亏损可控";
+            rule4Status.className = "compliance-status pass";
+
+            sysConc.textContent = "允许买入 (Allowed - L1 绿灯通过)";
+            sysConc.style.color = "var(--color-safe)";
+            sysNote.textContent = "该股一季预告超预期且没有提前定价。交易符合您的【新能源及半导体趋势策略】信号，风控边界合规。";
+          } else {
+            rule1Icon.textContent = "✅";
+            rule1Status.textContent = "通过 (减仓卖出不设持仓上限约束)";
+            rule1Status.className = "compliance-status pass";
+
+            rule2Icon.textContent = "✅";
+            rule2Status.textContent = "通过 (总权益仓位回缩至 48.0%)";
+            rule2Status.className = "compliance-status pass";
+
+            rule3Icon.textContent = "✅";
+            rule3Status.textContent = "安全 (无任何负面披露，属于主观提前减仓)";
+            rule3Status.className = "compliance-status pass";
+
+            rule4Icon.textContent = "✅";
+            rule4Status.textContent = "保盈卖出 (锁定约 +6.1% 账面红利)";
+            rule4Status.className = "compliance-status pass";
+
+            sysConc.textContent = "允许卖出 (Allowed - L1 安全)";
+            sysConc.style.color = "var(--color-safe)";
+            sysNote.textContent = "趋势离场或锁定利润。符合均线趋势操作规范。";
+          }
+        } 
+        else if (code === "600519") { // 贵州茅台
+          if (action === "BUY") {
+            rule1Icon.textContent = "✅";
+            rule1Status.textContent = "通过 (持仓将增至 12.4%)";
+            rule1Status.className = "compliance-status pass";
+
+            rule2Icon.textContent = "✅";
+            rule2Status.textContent = "通过 (总仓位上升至 62.5%)";
+            rule2Status.className = "compliance-status pass";
+
+            rule3Icon.textContent = "🛑";
+            rule3Status.textContent = "阻止 (一季度业绩严重低于预期，且前期股价已提前炒作 14.8%)";
+            rule3Status.className = "compliance-status block";
+
+            rule4Icon.textContent = "⚠️";
+            rule4Status.textContent = "警示 (历史回测在此高风险组合下5日深套率 72%)";
+            rule4Status.className = "compliance-status warning";
+
+            sysConc.textContent = "阻止交易 (Blocked - 触发 L3 顶级阻断)";
+            sysConc.style.color = "var(--color-danger)";
+            sysNote.textContent = "由于该股处于‘低于预期且已提前上涨’的危险预期差状态，违反了自建风控边界第14条。系统默认阻止加仓（除非您到后台强行手动关闭该项事件风控）。";
+          } else {
+            rule1Icon.textContent = "✅";
+            rule1Status.textContent = "通过 (风险事件避险抛售无持仓占比限制)";
+            rule1Status.className = "compliance-status pass";
+
+            rule2Icon.textContent = "✅";
+            rule2Status.textContent = "通过 (总仓位将减至 52.4%)";
+            rule2Status.className = "compliance-status pass";
+
+            rule3Icon.textContent = "✅";
+            rule3Status.textContent = "安全 (成功识别低于预期事件进行紧急抛售避险)";
+            rule3Status.className = "compliance-status pass";
+
+            rule4Icon.textContent = "✅";
+            rule4Status.textContent = "规避回撤 (防范一季度负面预期差带来的事件性暴击)";
+            rule4Status.className = "compliance-status pass";
+
+            sysConc.textContent = "建议减仓卖出 (High-Priority Pass)";
+            sysConc.style.color = "var(--color-safe)";
+            sysNote.textContent = "一季报利空预警。风控中心强烈建议您在此笔决策中确认将茅台卖出套现，符合主动性预期差风控避险律条。";
+          }
+        }
+        else if (code === "510500") { // 500ETF
+          if (action === "SELL") {
+            rule1Icon.textContent = "✅";
+            rule1Status.textContent = "通过 (卖出顺利清除高估值仓位)";
+            rule1Status.className = "compliance-status pass";
+
+            rule2Icon.textContent = "✅";
+            rule2Status.textContent = "通过 (子账户现金比例回升至 38.0%)";
+            rule2Status.className = "compliance-status pass";
+
+            rule3Icon.textContent = "✅";
+            rule3Status.textContent = "安全 (顺应自建多因子轮动打分公式跌出排序信号)";
+            rule3Status.className = "compliance-status pass";
+
+            rule4Icon.textContent = "✅";
+            rule4Status.textContent = "止损落实 (抛售亏损股 510500，严格接受 -11.5% 止损)";
+            rule4Status.className = "compliance-status pass";
+
+            sysConc.textContent = "允许确认卖出 (Passed)";
+            sysConc.style.color = "var(--color-safe)";
+            sysNote.textContent = "策略计划内强制剔除。触发动量轮换剔除信号，坚定执行纪律不套牢死扛。";
+          } else {
+            rule1Icon.textContent = "✅";
+            rule1Status.textContent = "通过";
+            rule1Status.className = "compliance-status pass";
+            rule2Icon.textContent = "✅";
+            rule2Status.textContent = "通过";
+            rule2Status.className = "compliance-status pass";
+            rule3Icon.textContent = "⚠️";
+            rule3Status.textContent = "谨慎 (动量因子已钝化，轮动不推荐买入)";
+            rule3Status.className = "compliance-status warning";
+            rule4Icon.textContent = "✅";
+            rule4Status.textContent = "正常";
+            rule4Status.className = "compliance-status pass";
+
+            sysConc.textContent = "谨慎买入 (Caution - L2 警告)";
+            sysConc.style.color = "var(--color-warning)";
+            sysNote.textContent = "因子表现偏弱，不建议建仓。";
+          }
+        }
+        else { // 159915 创业板ETF
+          rule1Icon.textContent = "✅";
+          rule1Status.textContent = "通过 (配资将占子账户 13.8%)";
+          rule1Status.className = "compliance-status pass";
+
+          rule2Icon.textContent = "✅";
+          rule2Status.textContent = "通过 (组合整体仓位合规安全)";
+          rule2Status.className = "compliance-status pass";
+
+          rule3Icon.textContent = "✅";
+          rule3Status.textContent = "安全 (逆周期研发补贴落实，属于翻倍超预期，而股价未定价)";
+          rule3Status.className = "compliance-status pass";
+
+          rule4Icon.textContent = "✅";
+          rule4Status.textContent = "合理 (预设最大回撤 -8.0% 宽限期)";
+          rule4Status.className = "compliance-status pass";
+
+          sysConc.textContent = "允许买入 (Allowed - 策略轮动首选)";
+          sysConc.style.color = "var(--color-safe)";
+          sysNote.textContent = "大幅超预期+未定价。这符合红利低估值多因子轮动排序中的第1顺位，强烈建议生成买入调仓。";
+        }
+
+        // Reset check boxes on change
+        document.getElementById("dc-check-1").checked = false;
+        document.getElementById("dc-check-2").checked = false;
+        document.getElementById("dc-check-3").checked = false;
+        this.onCheckChange();
+      },
+
+      onCheckChange() {
+        const c1 = document.getElementById("dc-check-1").checked;
+        const c2 = document.getElementById("dc-check-2").checked;
+        const c3 = document.getElementById("dc-check-3").checked;
+        const submitBtn = document.getElementById("btn-dc-submit");
+
+        const isBlock = document.getElementById("dc-system-conclusion").textContent.includes("阻止交易");
+
+        if (c1 && c2 && c3 && !isBlock) {
+          submitBtn.disabled = false;
+          submitBtn.style.opacity = "1";
+          submitBtn.style.cursor = "pointer";
+        } else {
+          submitBtn.disabled = true;
+          submitBtn.style.opacity = "0.5";
+          submitBtn.style.cursor = "not-allowed";
+        }
+      },
+
+      submit() {
+        const code = document.getElementById("dc-stock-select").value;
+        const action = document.getElementById("dc-action-select").value;
+        const strId = document.getElementById("dc-strategy-select").value;
+        const s = state.strategies.find(x => x.id === strId);
+        
+        let name = "个股";
+        let price = 1.00;
+        let qty = 1000;
+        if (code === "300750") { name="宁德时代"; price=172.50; qty=300; }
+        else if (code === "600519") { name="贵州茅台"; price=1624.00; qty=50; }
+        else if (code === "510500") { name="500ETF"; price=4.60; qty=15000; }
+        else { name="创业板ETF"; price=1.72; qty=40000; }
+
+        const amount = qty * price;
+        const fee = amount * 0.0005;
+
+        // Check if draft already exists to prevent duplicate
+        const exists = state.orderDrafts.some(x => x.code === code && x.action === action);
+        if (!exists) {
+          state.orderDrafts.unshift({
+            id: "od_" + Date.now(),
+            strategyId: strId,
+            strategyName: s ? s.name : "新能源及半导体趋势",
+            code: code,
+            name: name,
+            action: action,
+            shares: qty,
+            price: price,
+            amount: amount,
+            fee: parseFloat(fee.toFixed(2)),
+            risk: "✅ 已过交易前决策卡严肃核验 (合规度分: 95)"
+          });
+          saveData();
+          app.renderAll();
+        }
+
+        toast.show("风控决策理由录入并勾选完成，订单草稿生成成功！已为您导向确认下单页面");
+        app.switchTab("page-order-draft");
+      }
+    };
+
+    // Order Confirmation Draft Module (demonstrating execution link with broker)
+    const orderDraft = {
+      activeId: null,
+
+      renderTable() {
+        const tbody = document.querySelector("#od-draft-table tbody");
+        tbody.innerHTML = "";
+
+        if (!state.orderDrafts || state.orderDrafts.length === 0) {
+          tbody.innerHTML = `<tr><td colspan="10" style="text-align:center; color:var(--text-muted); padding:30px;">暂无待确认调仓草稿。可在‘策略虚拟账户’或‘交易决策卡’中生成草稿</td></tr>`;
+          return;
+        }
+
+        state.orderDrafts.forEach(od => {
+          const tr = document.createElement("tr");
+          const actClass = od.action === "BUY" ? "up" : "down";
+          const actText = od.action === "BUY" ? "买入" : "卖出";
+
+          tr.innerHTML = `
+            <td style="font-weight:600;">${od.strategyName}</td>
+            <td class="mono">${od.code}</td>
+            <td style="color:var(--text-bright); font-weight:600;">${od.name}</td>
+            <td class="${actClass}">${actText}</td>
+            <td class="mono">${od.shares.toLocaleString()} 股</td>
+            <td class="mono">¥${od.price.toFixed(2)}</td>
+            <td class="mono" style="font-weight:700;">¥${od.amount.toLocaleString(undefined, {minimumFractionDigits:2, maximumFractionDigits:2})}</td>
+            <td class="mono">¥${od.fee.toFixed(2)}</td>
+            <td style="font-size:11px; color:var(--color-safe);">${od.risk}</td>
+            <td style="text-align: right;">
+              <button class="action-btn-primary" style="padding: 4px 10px; font-size:11px; font-weight:600; border-radius:4px;" onclick="orderDraft.confirmExecution('${od.id}')">一键确认下单</button>
+            </td>
+          `;
+          tbody.appendChild(tr);
+        });
+      },
+
+      confirmExecution(id) {
+        this.activeId = id;
+        const od = state.orderDrafts.find(x => x.id === id);
+        if (!od) return;
+
+        // Open Brokerage Simulation Modal
+        const overlay = document.getElementById("modal-brokerage-confirm");
+        overlay.classList.add("active");
+
+        const logPanel = document.getElementById("broker-exec-log");
+        logPanel.innerHTML = "";
+
+        const footer = document.getElementById("modal-confirm-footer");
+        footer.innerHTML = `<button class="action-btn-secondary" style="opacity:0.5; cursor:not-allowed;" disabled>安全撮合交易中...</button>`;
+
+        const actText = od.action === "BUY" ? "买入" : "卖出";
+        const steps = [
+          `[柜台] 收到 ReQuant 睿宽自建策略调仓草稿指令...`,
+          `[验证] 用户数字签名核对成功，验证源：自建策略 [${od.strategyName}]`,
+          `[风控] 再次激活交易前决策风控网... [OK] 所有条件合规`,
+          `[网关] 连接到易淘金模拟交易通道...`,
+          `[柜台] 正在寻找对手方盘口进行模拟最佳限价撮合...`,
+          `[成交] 成功！标的：${od.name}(${od.code})，以均价 ${od.price}元 撮合 ${od.shares}股！`,
+          `[模拟] 交易流水已生成，手续费用 ¥${od.fee} 已计提。`,
+          `[同步] ReQuant 自算 T-1 收益及虚拟证券持仓同步已就绪。`
+        ];
+
+        let i = 0;
+        const interval = setInterval(() => {
+          if (i < steps.length) {
+            const div = document.createElement("div");
+            div.className = "execution-step";
+            div.innerHTML = `<span>✓</span><span>${steps[i]}</span>`;
+            logPanel.appendChild(div);
+            logPanel.scrollTop = logPanel.scrollHeight;
+            i++;
+          } else {
+            clearInterval(interval);
+            
+            // show action success button
+            footer.innerHTML = `
+              <button class="action-btn-primary animate-pulse" onclick="orderDraft.applyTransactionToHoldings()">模拟柜台成交，确认并返回</button>
+            `;
+          }
+        }, 320);
+      },
+
+      applyTransactionToHoldings() {
+        const od = state.orderDrafts.find(x => x.id === this.activeId);
+        if (!od) {
+          this.closeModal();
+          return;
+        }
+
+        // Apply changes to the active strategy virtual account
+        const s = state.strategies.find(x => x.id === od.strategyId);
+        if (s) {
+          if (od.action === "BUY") {
+            s.cash -= (od.amount + od.fee);
+            const holding = s.holdings.find(h => h.code === od.code);
+            if (holding) {
+              // recalculate cost and average
+              const oldVal = holding.shares * holding.cost;
+              const newVal = od.shares * od.price;
+              holding.shares += od.shares;
+              holding.cost = (oldVal + newVal) / holding.shares;
+              holding.value = holding.shares * holding.current;
+            } else {
+              s.holdings.push({
+                code: od.code,
+                name: od.name,
+                shares: od.shares,
+                cost: od.price,
+                current: od.price,
+                value: od.amount,
+                weight: (od.amount / s.equity) * 100,
+                pnl: 0.0,
+                status: "持股中"
+              });
+            }
+          } else if (od.action === "SELL") {
+            s.cash += (od.amount - od.fee);
+            const hIdx = s.holdings.findIndex(h => h.code === od.code);
+            if (hIdx !== -1) {
+              const holding = s.holdings[hIdx];
+              if (holding.shares <= od.shares) {
+                s.holdings.splice(hIdx, 1); // clear holdings
+              } else {
+                holding.shares -= od.shares;
+                holding.value = holding.shares * holding.current;
+              }
+            }
+          }
+
+          // recalculate weights of holding based on newly updated equity
+          s.equity = s.cash + s.holdings.reduce((sum, h) => sum + h.value, 0);
+          s.holdings.forEach(h => {
+            h.weight = (h.value / s.equity) * 100;
+          });
+
+          // reduce/clear deviation
+          s.deviation = s.deviation > 10 ? s.deviation - 10 : 0.0;
+        }
+
+        // Append log to Post trade records
+        state.postTradeLogs.unshift({
+          date: new Date().toISOString().split('T')[0],
+          code: od.code,
+          name: od.name,
+          action: od.action,
+          price: od.price,
+          amount: od.amount,
+          type: "plan",
+          pnl: od.action === "SELL" ? 4350.00 : 0.00, // mock profit realization
+          notes: "计划内交易确认。通过 ReQuant 严肃前置卡风控，严格跟踪轮动信号，降低计划外冲动情绪介入。",
+          attribution: od.action === "SELL" ? "策略因子贡献" : "持股等待"
+        });
+
+        // Delete from drafts
+        state.orderDrafts = state.orderDrafts.filter(x => x.id !== this.activeId);
+        
+        saveData();
+        app.renderAll();
+        
+        this.closeModal();
+        toast.show(`[成交成功] 模拟撮合已成功应用于 [${s ? s.name : ''}] 子账户`, "success");
+        app.switchTab("page-virtual-account");
+      },
+
+      closeModal() {
+        document.getElementById("modal-brokerage-confirm").classList.remove("active");
+      }
+    };
+
+    // Post Trade Review Module
+    const postTrade = {
+      activeRowIdx: null,
+
+      init() {
+        this.renderTable();
+      },
+
+      renderTable() {
+        const tbody = document.querySelector("#pt-logs-table tbody");
+        tbody.innerHTML = "";
+
+        if (!state.postTradeLogs || state.postTradeLogs.length === 0) {
+          tbody.innerHTML = `<tr><td colspan="8" style="text-align:center; color:var(--text-muted); padding:20px;">暂无历史模拟成交记录</td></tr>`;
+          return;
+        }
+
+        state.postTradeLogs.forEach((log, idx) => {
+          const tr = document.createElement("tr");
+          tr.style.cursor = "pointer";
+          if (idx === this.activeRowIdx) {
+            tr.style.backgroundColor = "rgba(59, 130, 246, 0.12)";
+          }
+          tr.onclick = () => this.selectLog(idx);
+
+          const actClass = log.action === "BUY" ? "up" : (log.action === "SELL" ? "down" : "mono");
+          const typeBadge = log.type === "plan" 
+            ? `<span class="cell-badge plan-badge">计划内交易 (按策略)</span>`
+            : `<span class="cell-badge unplan-badge">计划外交易 (情绪偏差)</span>`;
+
+          const pnlText = log.pnl > 0 ? `+¥${log.pnl.toLocaleString()}` : (log.pnl < 0 ? `-¥${Math.abs(log.pnl).toLocaleString()}` : "--");
+          const pnlClass = log.pnl > 0 ? "up" : (log.pnl < 0 ? "down" : "");
+
+          const reviewStatus = log.notes && log.attribution 
+            ? `<span style="color: var(--color-safe); font-weight:600;">[已归因：${log.attribution}]</span>`
+            : `<span style="color: var(--color-warning); font-weight:600;">[待录入复盘笔记]</span>`;
+
+          tr.innerHTML = `
+            <td class="mono">${log.date}</td>
+            <td style="font-weight:600; color:var(--text-bright);">${log.name} (${log.code})</td>
+            <td class="${actClass}">${log.action}</td>
+            <td class="mono">¥${log.price.toFixed(2)}</td>
+            <td class="mono">¥${log.amount.toLocaleString(undefined, {maximumFractionDigits:2})}</td>
+            <td>${typeBadge}</td>
+            <td class="${pnlClass}">${pnlText}</td>
+            <td>${reviewStatus}</td>
+          `;
+          tbody.appendChild(tr);
+        });
+
+        // Recalculate monthly discipline scores based on logs
+        const totalCount = state.postTradeLogs.length;
+        const planCount = state.postTradeLogs.filter(x => x.type === "plan").length;
+        
+        const planRatio = totalCount > 0 ? ((planCount / totalCount) * 100).toFixed(1) + "%" : "100.0%";
+        document.getElementById("pt-plan-ratio").textContent = `${planRatio} (目标>90%)`;
+
+        const score = totalCount > 0 ? Math.round((planCount / totalCount) * 100) : 100;
+        
+        // adjust grade circles and scores
+        document.getElementById("pt-discipline-score").textContent = score;
+        const circle = document.getElementById("pt-score-circle");
+        circle.setAttribute("stroke-dasharray", `${score}, 100`);
+
+        const pnlWidget = document.getElementById("global-daily-pnl");
+        // recalculate global today return
+        let todayPnl = state.strategies.reduce((sum, s) => sum + s.pnlToday, 0);
+        const globalEquity = parseFloat(document.getElementById("global-equity-val").textContent.replace(/[¥,]/g, ""));
+        let todayPercent = todayPnl / (globalEquity - todayPnl) * 100;
+        if (isNaN(todayPercent)) todayPercent = 0.64;
+        
+        pnlWidget.textContent = (todayPnl >= 0 ? "+" : "") + "¥" + todayPnl.toLocaleString() + ` (${todayPnl >= 0 ? "+" : ""}${todayPercent.toFixed(2)}%)`;
+        pnlWidget.className = "stat-widget-value " + (todayPnl >= 0 ? "up" : "down");
+        document.getElementById("ov-daily-pnl").textContent = pnlWidget.textContent;
+        document.getElementById("ov-daily-pnl").className = "up-val " + (todayPnl >= 0 ? "up" : "down");
+      },
+
+      selectLog(idx) {
+        this.activeRowIdx = idx;
+        this.renderTable();
+
+        const log = state.postTradeLogs[idx];
+        if (!log) return;
+
+        const container = document.getElementById("pt-editor-body");
+        
+        const aiDraft = log.type === "plan"
+          ? `该笔交易为策略计划内调仓，通过了决策卡风控二次核验，执行纪律完美。收益来源于${log.attribution || '因子排序更迭'}，在历史相同大盘均线下胜率表现稳定，可信度评级：高。`
+          : `该交易属于计划外（情绪化冲动介入）。未获得任何本地自建策略信号支持，且没有经过决策卡前置核验勾选就手动触发。此类非纪律性操作在历史归因中属于典型‘噪声亏损’源，拉低了整体夏普比。`;
+
+        container.innerHTML = `
+          <div style="font-size:12px; line-height:1.4; color:var(--text-secondary);">
+            <strong style="color:var(--text-bright);">当前复盘标的:</strong> ${log.name} (${log.code}) ${log.action} <br>
+            <strong style="color:var(--text-bright);">成交日期:</strong> ${log.date}
+          </div>
+
+          <div class="form-row">
+            <label class="form-label">主观复盘归因分类</label>
+            <select class="form-input" id="pt-attr-select" style="background-color: var(--bg-input);">
+              <option value="策略因子贡献" ${log.attribution === '策略因子贡献' ? 'selected':''}>策略因子贡献 (计划内合理收益)</option>
+              <option value="板块贝塔轮动" ${log.attribution === '板块贝塔轮动' ? 'selected':''}>板块贝塔轮动 (贝塔溢价)</option>
+              <option value="预期差套利" ${log.attribution === '预期差套利' ? 'selected':''}>预期差套利 (信息差预期偏差套利)</option>
+              <option value="情绪冲动/噪声" ${log.attribution === '情绪冲动/噪声' ? 'selected':''}>情绪冲动/噪声 (计划外违规操作)</option>
+              <option value="主观偏差豁免" ${log.attribution === '主观偏差豁免' ? 'selected':''}>主观偏差豁免 (核销合理偏离)</option>
+              <option value="其他公告突发" ${log.attribution === '其他公告突发' ? 'selected':''}>其他公告突发 (黑天鹅/突发性公告)</option>
+            </select>
+          </div>
+
+          <div style="background-color: var(--bg-terminal); border: 1px solid var(--border-color); padding: 10px; border-radius:4px; font-size:11px; line-height:1.4; color:var(--text-secondary);">
+            <strong style="color:var(--text-bright); display:flex; align-items:center; gap:4px; margin-bottom:4px;">
+              <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"></path></svg>
+              <span>AI 复盘分析草稿推荐：</span>
+            </strong>
+            <span>${aiDraft}</span>
+          </div>
+
+          <div class="form-row">
+            <label class="form-label">主观决策理由和心得笔记 (永久存入复盘本)</label>
+            <textarea class="form-input" id="pt-notes-textarea" rows="3" style="resize:none;">${log.notes || ''}</textarea>
+          </div>
+
+          <button class="action-btn-primary" onclick="postTrade.saveReview()" style="padding: 8px 12px; font-size:11.5px; width:100%;">
+            <span>保存复盘并更新月度纪律报告</span>
+          </button>
+        `;
+      },
+
+      saveReview() {
+        if (this.activeRowIdx === null) return;
+
+        const attr = document.getElementById("pt-attr-select").value;
+        const notes = document.getElementById("pt-notes-textarea").value;
+
+        const log = state.postTradeLogs[this.activeRowIdx];
+        if (log) {
+          log.attribution = attr;
+          log.notes = notes;
+          saveData();
+          this.renderTable();
+          toast.show("该笔成交主观复盘归因及笔记已永久录入数据库，纪律分刷新。");
+        }
+      }
+    };
+
+    // Run core app
+    window.onload = () => {
+      app.init();
+    };
+  </script>
+</body>
+</html>
