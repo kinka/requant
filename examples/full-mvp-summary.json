@@ -1,5 +1,5 @@
 {
-  "timestamp": "2026-06-07T04:27:46.612Z",
+  "timestamp": "2026-06-10T09:38:28.599Z",
   "prompt": "ETF 轮动策略，包含 ETF_A 和 ETF_B。当大盘风控良好时做多。",
   "strategy": {
     "name": "ETF 三月动量轮动",

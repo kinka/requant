@@ -23,7 +23,9 @@ export type NewsType =
   | 'rating'         // 评级变化
   | 'policy'         // 政策/行业
   | 'abnormal'       // 异动/龙虎榜/资金流
-  | 'sentiment';     // 舆情/新闻
+  | 'sentiment'      // 舆情/新闻
+  | 'fundFlow'       // v2：资金流
+  | 'research';      // v2：机构调研
 
 export interface ReportedFinancials {
   period: string;               // 报告期 'YYYYQn' 或 'YYYY'
@@ -32,6 +34,56 @@ export interface ReportedFinancials {
   eps?: number;
   // 同比/环比（若直接提供）
   yoyNetProfit?: number;
+}
+
+// ---- v2 维度枚举与 cadence ----
+export const DIMENSION_IDS = [
+  "priceImplied",
+  "fundFlow",
+  "analystRevision",
+  "sectorRelative",
+  "earnings",
+  "guidanceVsActual",
+  "macro",
+  "researchIntensity",
+  "policy",
+  "contract",
+  "ma",
+] as const;
+
+export type DimensionId = typeof DIMENSION_IDS[number];
+export type Cadence = 'companion' | 'event';
+
+export type DimensionDirection = 'positive' | 'negative' | 'neutral';
+export type CompositeDirection = 'bigBeat' | 'beat' | 'inline' | 'miss' | 'bigMiss';
+export type RealizationRisk = 'high' | 'medium' | 'low';
+
+// ---- 单维度预期差（每个 DimensionSource 产出）----
+export interface DimensionGap {
+  dimension: DimensionId;
+  symbol: string;
+  asOf: string;
+  cadence: Cadence;
+  direction: DimensionDirection;
+  magnitude: number;            // 0-1，预期差强度（绝对值）
+  realizationRisk: RealizationRisk;
+  confidence: number;           // 0-1
+  detail: Record<string, number | string>;
+}
+
+// ---- 综合预期差（v2 analyzer 产出）----
+export interface CompositeExpectationGap {
+  symbol: string;
+  asOf: string;
+  score: number;                // -100..100，正=预期差向好，负=兑现风险高
+  direction: CompositeDirection;
+  realizationRisk: RealizationRisk;
+  dominantDimension: DimensionId;
+  cadence: Cadence;
+  contributing: DimensionGap[];
+  preRunup: number;
+  tier?: 'L1' | 'L2' | 'L3';
+  explanation?: string;
 }
 
 // ---- 结构化资讯（structure.ts 产出，规则驱动）----
@@ -44,6 +96,7 @@ export interface StructuredNews {
   sentiment: number;            // -1–1，规则/词典，非 LLM
   freshness: number;            // 0–1，越新越高
   triggersRiskRule?: string[];  // 命中的风控规则 id（如减持→过滤）
+  mapsToDimension?: DimensionId;
   eligibleForEventBacktest: boolean;
 }
 

@@ -9,43 +9,43 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;700&family=Outfit:wght@400;600;700&display=swap" rel="stylesheet">
   <style>
-    /* CSS Variables & Theme (Professional Securities PC Workstation Style - High Density & Restrained Dark Theme) */
+    /* CSS Variables & Theme (Professional Securities PC Workstation Style - Light Theme) */
     :root {
-      --bg-terminal: #0a0c14;
-      --bg-sidebar: #0f1220;
-      --bg-panel: #141829;
-      --bg-panel-header: #1b2035;
-      --bg-card: #181d31;
-      --bg-input: #111528;
-      --bg-panel-hover: #1d2340;
-      --border-color: #242b47;
+      --bg-terminal: #f0f4f8;
+      --bg-sidebar: #ffffff;
+      --bg-panel: #ffffff;
+      --bg-panel-header: #f8fafc;
+      --bg-card: #f1f5f9;
+      --bg-input: #f8fafc;
+      --bg-panel-hover: #e2e8f0;
+      --border-color: #e2e8f0;
       --border-color-active: #3b82f6;
-      --border-color-hover: #2d385c;
-      
-      --text-primary: #f8fafc;
-      --text-secondary: #94a3b8;
-      --text-muted: #64748b;
-      --text-bright: #ffffff;
+      --border-color-hover: #cbd5e1;
+
+      --text-primary: #1e293b;
+      --text-secondary: #475569;
+      --text-muted: #94a3b8;
+      --text-bright: #0f172a;
 
       --color-brand: #3b82f6;       /* ReQuant Interactive Blue */
-      --color-brand-hover: #60a5fa;
-      --color-brand-muted: #1e3a8a;
-      
+      --color-brand-hover: #2563eb;
+      --color-brand-muted: #eff6ff;
+
       /* A-Share Color Standard: RED is Up/Gain, GREEN is Down/Loss */
-      --color-up: #ef4444;          /* Crimson Rise */
-      --color-down: #10b981;        /* Emerald Fall */
-      --color-up-bg: rgba(239, 68, 68, 0.1);
-      --color-down-bg: rgba(16, 185, 129, 0.1);
-      
-      --color-warning: #f59e0b;     /* Level 2 Amber Caution */
-      --color-warning-bg: rgba(245, 158, 11, 0.08);
-      --color-danger: #f43f5e;      /* Level 3 Coral Stop */
-      --color-danger-bg: rgba(244, 63, 94, 0.1);
-      --color-safe: #10b981;        /* Level 1 Safe Green */
-      
+      --color-up: #dc2626;          /* Crimson Rise */
+      --color-down: #059669;        /* Emerald Fall */
+      --color-up-bg: rgba(220, 38, 38, 0.08);
+      --color-down-bg: rgba(5, 150, 105, 0.08);
+
+      --color-warning: #d97706;     /* Level 2 Amber Caution */
+      --color-warning-bg: rgba(217, 119, 6, 0.08);
+      --color-danger: #e11d48;      /* Level 3 Coral Stop */
+      --color-danger-bg: rgba(225, 29, 72, 0.08);
+      --color-safe: #059669;        /* Level 1 Safe Green */
+
       --font-sans: 'Outfit', -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
       --font-mono: 'JetBrains Mono', Consolas, Monaco, monospace;
-      
+
       --sidebar-width: 260px;
       --header-height: 56px;
       --transition-fast: 0.2s cubic-bezier(0.4, 0, 0.2, 1);
@@ -135,7 +135,7 @@
       font-size: 18px;
       font-weight: 700;
       letter-spacing: 0.5px;
-      background: linear-gradient(135deg, #ffffff 30%, var(--color-brand) 100%);
+      background: linear-gradient(135deg, #1e293b 30%, var(--color-brand) 100%);
       -webkit-background-clip: text;
       -webkit-text-fill-color: transparent;
     }
@@ -191,7 +191,7 @@
     .sidebar-footer {
       padding: 16px;
       border-top: 1px solid var(--border-color);
-      background-color: rgba(10, 12, 20, 0.5);
+      background-color: rgba(241, 245, 249, 0.8);
       display: flex;
       flex-direction: column;
       gap: 8px;
@@ -468,7 +468,7 @@
     }
 
     .terminal-table th {
-      background-color: rgba(15, 18, 32, 0.5);
+      background-color: rgba(241, 245, 249, 0.9);
       color: var(--text-secondary);
       font-weight: 600;
       padding: 8px 12px;
@@ -480,13 +480,13 @@
 
     .terminal-table td {
       padding: 10px 12px;
-      border-bottom: 1px solid rgba(36, 43, 71, 0.5);
+      border-bottom: 1px solid rgba(226, 232, 240, 0.8);
       color: var(--text-primary);
       vertical-align: middle;
     }
 
     .terminal-table tr:hover td {
-      background-color: rgba(36, 43, 71, 0.3);
+      background-color: rgba(226, 232, 240, 0.5);
     }
 
     .terminal-table td.up {
@@ -803,44 +803,60 @@
     }
 
     .action-btn-primary {
-      background: linear-gradient(135deg, var(--color-brand) 0%, #1d4ed8 100%);
-      color: var(--text-bright);
+      background: linear-gradient(135deg, #3b82f6 0%, #1d4ed8 100%);
+      color: #ffffff;
       border: none;
       padding: 10px 18px;
-      border-radius: 6px;
+      border-radius: 7px;
+      font-size: 13px;
       font-weight: 600;
+      letter-spacing: 0.2px;
       cursor: pointer;
       display: flex;
       align-items: center;
       justify-content: center;
-      gap: 8px;
-      box-shadow: 0 4px 10px rgba(59, 130, 246, 0.2);
+      gap: 7px;
+      box-shadow: 0 2px 8px rgba(59, 130, 246, 0.35), 0 1px 2px rgba(0,0,0,0.08);
       transition: var(--transition-fast);
     }
 
     .action-btn-primary:hover {
+      background: linear-gradient(135deg, #2563eb 0%, #1e40af 100%);
       transform: translateY(-1px);
-      box-shadow: 0 6px 15px rgba(59, 130, 246, 0.3);
+      box-shadow: 0 4px 14px rgba(59, 130, 246, 0.45), 0 1px 3px rgba(0,0,0,0.1);
+    }
+
+    .action-btn-primary:active {
+      transform: translateY(0);
+      box-shadow: 0 1px 4px rgba(59, 130, 246, 0.3);
     }
 
     .action-btn-secondary {
-      background-color: var(--bg-panel-header);
+      background-color: #ffffff;
       border: 1px solid var(--border-color);
       color: var(--text-primary);
       padding: 10px 18px;
-      border-radius: 6px;
+      border-radius: 7px;
+      font-size: 13px;
       font-weight: 600;
+      letter-spacing: 0.2px;
       cursor: pointer;
       display: flex;
       align-items: center;
       justify-content: center;
-      gap: 8px;
+      gap: 7px;
+      box-shadow: 0 1px 3px rgba(0,0,0,0.06);
       transition: var(--transition-fast);
     }
 
     .action-btn-secondary:hover {
+      background-color: var(--bg-card);
+      border-color: var(--border-color-hover);
+      box-shadow: 0 2px 6px rgba(0,0,0,0.08);
+    }
+
+    .action-btn-secondary:active {
       background-color: var(--bg-panel-hover);
-      border-color: var(--text-muted);
     }
 
     /* Backtest Running Console */
@@ -866,7 +882,7 @@
     }
 
     .backtest-metric-box {
-      background-color: rgba(10, 12, 20, 0.4);
+      background-color: rgba(241, 245, 249, 0.8);
       border: 1px solid var(--border-color);
       border-radius: 4px;
       padding: 10px;
@@ -978,7 +994,7 @@
 
     /* Page 4: Expected Difference Analysis */
     .expectation-gap-banner {
-      background: linear-gradient(135deg, rgba(27, 32, 53, 0.8) 0%, rgba(15, 18, 32, 0.8) 100%);
+      background: linear-gradient(135deg, rgba(239, 246, 255, 0.9) 0%, rgba(219, 234, 254, 0.8) 100%);
       border: 1px solid var(--border-color);
       border-radius: 8px;
       padding: 16px 20px;
@@ -1088,7 +1104,7 @@
     .eg-detail-table th {
       color: var(--text-secondary);
       font-weight: 500;
-      background-color: rgba(10, 12, 20, 0.2);
+      background-color: rgba(241, 245, 249, 0.9);
     }
 
     .eg-diagnostic-alert {
@@ -1122,7 +1138,7 @@
       align-items: center;
       justify-content: space-between;
       padding: 8px 12px;
-      background-color: rgba(10, 12, 20, 0.2);
+      background-color: rgba(241, 245, 249, 0.8);
       border: 1px solid var(--border-color);
       border-radius: 4px;
     }
@@ -1177,7 +1193,7 @@
 
     /* Page 7: Post-trade Review */
     .monthly-scorecard {
-      background: radial-gradient(circle at top right, rgba(59, 130, 246, 0.1) 0%, rgba(10, 12, 20, 0.6) 100%);
+      background: radial-gradient(circle at top right, rgba(219, 234, 254, 0.8) 0%, rgba(239, 246, 255, 0.6) 100%);
       border: 1px solid var(--border-color);
       border-radius: 8px;
       padding: 20px;
@@ -1246,7 +1262,7 @@
       left: 0;
       width: 100vw;
       height: 100vh;
-      background-color: rgba(5, 7, 12, 0.85);
+      background-color: rgba(15, 23, 42, 0.6);
       backdrop-filter: blur(4px);
       z-index: 100;
       display: flex;
@@ -1305,7 +1321,7 @@
 
     .modal-footer {
       padding: 12px 20px;
-      background-color: rgba(15, 18, 32, 0.5);
+      background-color: rgba(241, 245, 249, 0.9);
       border-top: 1px solid var(--border-color);
       display: flex;
       justify-content: flex-end;
@@ -1666,11 +1682,11 @@
                   <!-- Inline SVG for charting (No external libs) -->
                   <svg id="svg-overview-chart" class="svg-chart-interactive" width="100%" height="240" viewBox="0 0 700 240" preserveAspectRatio="none">
                     <!-- Grid Lines -->
-                    <line x1="50" y1="20" x2="680" y2="20" stroke="#1f2438" stroke-dasharray="2,2"/>
-                    <line x1="50" y1="75" x2="680" y2="75" stroke="#1f2438" stroke-dasharray="2,2"/>
-                    <line x1="50" y1="130" x2="680" y2="130" stroke="#1f2438" stroke-dasharray="2,2"/>
-                    <line x1="50" y1="185" x2="680" y2="185" stroke="#1f2438" stroke-dasharray="2,2"/>
-                    <line x1="50" y1="210" x2="680" y2="210" stroke="#242b47"/>
+                    <line x1="50" y1="20" x2="680" y2="20" stroke="#e2e8f0" stroke-dasharray="2,2"/>
+                    <line x1="50" y1="75" x2="680" y2="75" stroke="#e2e8f0" stroke-dasharray="2,2"/>
+                    <line x1="50" y1="130" x2="680" y2="130" stroke="#e2e8f0" stroke-dasharray="2,2"/>
+                    <line x1="50" y1="185" x2="680" y2="185" stroke="#e2e8f0" stroke-dasharray="2,2"/>
+                    <line x1="50" y1="210" x2="680" y2="210" stroke="#cbd5e1"/>
                     
                     <!-- Axis Labels -->
                     <text x="15" y="24" fill="var(--text-muted)" font-size="10" font-family="monospace">1.25</text>
@@ -1685,7 +1701,7 @@
                     <text x="650" y="226" fill="var(--text-muted)" font-size="10">今日</text>
 
                     <!-- Benchmark Line (CSI 300) -->
-                    <path d="M 50,150 L 80,155 L 110,140 L 140,165 L 170,175 L 200,160 L 230,170 L 260,185 L 290,195 L 320,180 L 350,190 L 380,175 L 410,180 L 440,160 L 470,155 L 500,170 L 530,165 L 560,180 L 590,175 L 620,185 L 650,190 L 680,185" fill="none" stroke="#4a5568" stroke-width="1.5" stroke-dasharray="3,1"/>
+                    <path d="M 50,150 L 80,155 L 110,140 L 140,165 L 170,175 L 200,160 L 230,170 L 260,185 L 290,195 L 320,180 L 350,190 L 380,175 L 410,180 L 440,160 L 470,155 L 500,170 L 530,165 L 560,180 L 590,175 L 620,185 L 650,190 L 680,185" fill="none" stroke="#94a3b8" stroke-width="1.5" stroke-dasharray="3,1"/>
                     
                     <!-- Portfolio Equity Area -->
                     <path d="M 50,150 L 80,145 L 110,135 L 140,140 L 170,125 L 200,120 L 230,130 L 260,118 L 290,112 L 320,105 L 350,115 L 380,100 L 410,95 L 440,90 L 470,82 L 500,88 L 530,75 L 560,68 L 590,72 L 620,62 L 650,55 L 680,51 L 680,210 L 50,210 Z" fill="url(#grad-blue)" opacity="0.12"/>
@@ -1694,7 +1710,7 @@
                     <path d="M 50,150 L 80,145 L 110,135 L 140,140 L 170,125 L 200,120 L 230,130 L 260,118 L 290,112 L 320,105 L 350,115 L 380,100 L 410,95 L 440,90 L 470,82 L 500,88 L 530,75 L 560,68 L 590,72 L 620,62 L 650,55 L 680,51" fill="none" stroke="var(--color-brand)" stroke-width="2.5"/>
 
                     <!-- Trigger Point -->
-                    <circle cx="680" cy="51" r="4" fill="var(--color-brand)" stroke="#ffffff" stroke-width="1.5"/>
+                    <circle cx="680" cy="51" r="4" fill="var(--color-brand)" stroke="#f8fafc" stroke-width="1.5"/>
 
                     <!-- Gradients Definition -->
                     <defs>
@@ -1755,7 +1771,7 @@
                     <div class="risk-dial-container">
                       <!-- SVG semicircle/circle for visual meter -->
                       <svg width="72" height="72" viewBox="0 0 36 36">
-                        <path stroke="#1e2438" stroke-width="2.5" fill="none" d="M18 2.0845 a 15.9155 15.9155 0 0 1 0 31.831 a 15.9155 15.9155 0 0 1 0 -31.831"/>
+                        <path stroke="#e2e8f0" stroke-width="2.5" fill="none" d="M18 2.0845 a 15.9155 15.9155 0 0 1 0 31.831 a 15.9155 15.9155 0 0 1 0 -31.831"/>
                         <path stroke="var(--color-safe)" stroke-dasharray="88, 100" stroke-width="2.5" stroke-linecap="round" fill="none" d="M18 2.0845 a 15.9155 15.9155 0 0 1 0 31.831 a 15.9155 15.9155 0 0 1 0 -31.831" id="ov-risk-circle"/>
                       </svg>
                       <div class="risk-score-text" id="ov-risk-score">88</div>
@@ -1989,9 +2005,9 @@
                 <!-- Backtest Mini SVG Chart -->
                 <div style="background-color: var(--bg-terminal); border: 1px solid var(--border-color); border-radius: 4px; padding: 10px;">
                   <svg id="svg-backtest-chart" width="100%" height="110" viewBox="0 0 400 110" preserveAspectRatio="none">
-                    <line x1="20" y1="90" x2="380" y2="90" stroke="#1f2438"/>
+                    <line x1="20" y1="90" x2="380" y2="90" stroke="#cbd5e1"/>
                     <!-- Benchmark CSI300 (Grey) -->
-                    <path d="M 20,80 L 40,82 L 60,78 L 80,85 L 100,90 L 120,85 L 140,88 L 160,92 L 180,95 L 200,90 L 220,93 L 240,88 L 260,90 L 280,82 L 300,80 L 320,86 L 340,84 L 360,90 L 380,92" fill="none" stroke="#4a5568" stroke-width="1" stroke-dasharray="2,1"/>
+                    <path d="M 20,80 L 40,82 L 60,78 L 80,85 L 100,90 L 120,85 L 140,88 L 160,92 L 180,95 L 200,90 L 220,93 L 240,88 L 260,90 L 280,82 L 300,80 L 320,86 L 340,84 L 360,90 L 380,92" fill="none" stroke="#94a3b8" stroke-width="1" stroke-dasharray="2,1"/>
                     <!-- Strategy Line (Blue) -->
                     <path d="M 20,80 L 40,78 L 60,75 L 80,76 L 100,70 L 120,68 L 140,72 L 160,66 L 180,63 L 200,60 L 220,64 L 240,55 L 260,52 L 280,50 L 300,48 L 320,42 L 340,38 L 360,32 L 380,28" fill="none" stroke="var(--color-brand)" stroke-width="2"/>
                     <text x="22" y="20" fill="var(--color-brand)" font-size="9" font-family="monospace">策略自建账户</text>
@@ -1999,9 +2015,9 @@
                   </svg>
                 </div>
 
-                <div style="background-color: rgba(10, 12, 20, 0.4); border: 1px solid var(--border-color); border-radius: 4px; padding: 10px; font-size: 11px; line-height: 1.4; color: var(--text-secondary);">
+                <div style="background-color: rgba(241, 245, 249, 0.8); border: 1px solid var(--border-color); border-radius: 4px; padding: 10px; font-size: 11px; line-height: 1.4; color: var(--text-secondary);">
                   <strong style="color: var(--text-bright);">💡 AI 回测深度诊断：</strong>
-                  <span id="bt-metric-diagnose">该自建策略在极端历史大盘回撤中（如 2022 年底 200 日线跌破）成功空仓，最大历史回撤被死死控制在 -6.84%，这表明您的“全场均线防御”以及“低估值红利安全边际”策略规则产生了极其优秀的防守合力。夏普 1.42 属于极高性价比的自建策略。过拟合分数：低。</span>
+                  <span id="bt-metric-diagnose">该自建策略在极端历史大盘回撤中（如 2022 年底 200 日线跌破）成功空仓，最大历史回撤被死死控制在 -6.84%，这表明您的"全场均线防御"以及"低估值红利安全边际"策略规则产生了极其优秀的防守合力。夏普 1.42 属于极高性价比的自建策略。过拟合分数：低。</span>
                 </div>
 
                 <div style="display:flex; gap:12px;">
@@ -2194,9 +2210,9 @@
               <path d="M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm1 15h-2v-2h2v2zm0-4h-2V7h2v6z"/>
             </svg>
             <div style="display:flex; flex-direction:column; gap:4px;">
-              <strong style="font-size:14px; color:var(--text-bright);">资讯价值量化核心表达：投资不是看消息好坏，而是看消息和市场预期之间的差。</strong>
+              <strong style="font-size:14px; color:var(--text-bright);">多维预期差核心表达：不是只看财报好坏，而是看价格、资金、分析师与业绩四类预期是否兑现。</strong>
               <p style="color: var(--text-secondary); font-size:11px; line-height:1.4;">
-                一条看似正面的财报，若低于一致预期且在发布前股价已提前大涨，其信号方向往往是负面的（利好出尽即利空）。ReQuant 把预期差结构化输入自建决策。
+                ReQuant 将 priceImplied / fundFlow / analystRevision / earnings 统一成 DimensionGap，再聚合为 CompositeExpectationGap，并标注 companion（日常提示）或 event（重点预警）。
               </p>
             </div>
           </div>
@@ -2219,7 +2235,7 @@
               <div class="panel-header" style="background-color: var(--color-warning-bg);">
                 <div class="panel-header-title" style="color: var(--color-warning);">
                   <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="18" y1="20" x2="18" y2="10"></line><line x1="12" y1="20" x2="12" y2="4"></line><line x1="6" y1="20" x2="6" y2="14"></line></svg>
-                  <span>ReQuant 预期差深度分析矩阵</span>
+                  <span>ReQuant 多维预期差分析矩阵</span>
                 </div>
               </div>
               <div class="panel-body" style="gap:20px;">
@@ -2236,11 +2252,11 @@
                   <table class="eg-detail-table" id="eg-matrix-table">
                     <thead>
                       <tr>
-                        <th>核心财务指标</th>
-                        <th>分析师一致预期 (中位数)</th>
-                        <th>实际披露数值</th>
-                        <th>预期偏差幅度</th>
-                        <th>偏离方向</th>
+                        <th>维度</th>
+                        <th>预期源</th>
+                        <th>现实源 / 观测</th>
+                        <th>标准化强度 / 偏差</th>
+                        <th>维度方向</th>
                       </tr>
                     </thead>
                     <tbody>
@@ -2250,39 +2266,37 @@
                 </div>
 
                 <!-- Run up momentum proxy -->
-                <div style="display:grid; grid-template-columns: 1fr 1fr; gap:16px;">
-                  <div style="background-color: rgba(10,12,20,0.3); border: 1px solid var(--border-color); padding: 12px; border-radius:4px;">
-                    <span style="font-size:10.5px; color:var(--text-secondary);">股价前期表现代理 (披露前20个交易日)</span>
-                    <div style="font-size:18px; font-weight:700; color: var(--color-up); margin-top:6px;" id="eg-detail-runup">+14.82%</div>
-                    <p style="font-size:10.5px; color:var(--text-muted); margin-top:4px;">说明：在财报披露前股价已提前上涨，市场已被极致的乐观情绪定价。</p>
+                <div style="display:grid; grid-template-columns: 1fr 1fr; gap:12px;">
+                  <div style="border-left: 4px solid var(--color-up); background-color: #fef2f2; border-top: 1px solid #fecaca; border-right: 1px solid #fecaca; border-bottom: 1px solid #fecaca; padding: 12px 14px; border-radius: 0 6px 6px 0;">
+                    <div style="font-size:10.5px; font-weight:600; color:#991b1b; text-transform:uppercase; letter-spacing:0.3px;">priceImplied / preRunup</div>
+                    <div style="font-size:10px; color:#b91c1c; margin-top:2px;">披露前 20 个交易日</div>
+                    <div style="font-size:24px; font-weight:800; color:var(--color-up); margin-top:8px; font-family:var(--font-mono);" id="eg-detail-runup">+14.82%</div>
+                    <div style="font-size:10.5px; color:#7f1d1d; margin-top:6px; line-height:1.4;">Composite 始终附带 preRunup，用于识别是否已提前定价。</div>
                   </div>
-                  <div style="background-color: rgba(10,12,20,0.3); border: 1px solid var(--border-color); padding: 12px; border-radius:4px;">
-                    <span style="font-size:10.5px; color:var(--text-secondary);">历史分组统计胜率 (事件后 5/10 日)</span>
-                    <div style="font-size:18px; font-weight:700; color: var(--text-secondary); margin-top:6px;" id="eg-detail-winrate">5日下跌概率 72%</div>
-                    <p style="font-size:10.5px; color:var(--text-muted); margin-top:4px;">基于回测：此组合(“低于预期+提前大涨”)在历史类似中表现概率。</p>
+                  <div style="border-left: 4px solid var(--color-warning); background-color: #fffbeb; border-top: 1px solid #fde68a; border-right: 1px solid #fde68a; border-bottom: 1px solid #fde68a; padding: 12px 14px; border-radius: 0 6px 6px 0;">
+                    <div style="font-size:10.5px; font-weight:600; color:#92400e; text-transform:uppercase; letter-spacing:0.3px;">eventStudy 分层回测</div>
+                    <div style="font-size:10px; color:#b45309; margin-top:2px;">事件后 5 / 10 日</div>
+                    <div style="font-size:24px; font-weight:800; color:var(--color-warning); margin-top:8px; font-family:var(--font-mono);" id="eg-detail-winrate">下跌概率 72%</div>
+                    <div style="font-size:10.5px; color:#78350f; margin-top:6px; line-height:1.4;">按 gap 分组、preRunup 高低分层，并支持 fundFlow 等维度切片。</div>
                   </div>
                 </div>
 
                 <!-- AI consensus commentary -->
-                <div style="background-color: var(--bg-input); border: 1px solid var(--border-color); padding: 14px; border-radius:6px; line-height:1.5;">
-                  <strong style="color:var(--text-bright); display:flex; align-items:center; gap:6px; font-size:11.5px; margin-bottom:6px;">
-                    <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"></path></svg>
-                    <span>AI 预期差深度诊断</span>
-                  </strong>
-                  <p style="font-size:11.5px; color:var(--text-secondary);" id="eg-detail-ai">
-                    贵州茅台一季度主要受到批价走低和代理渠道重组影响。虽然营业收入同比增幅达 10%，但低于预期的 12.5%，净利润甚至落后一致预期 8.0%。在此之前，由于消费品重估情绪导致股价20天大涨近 15%，高额预期已被彻底计入。利好未兑现、获利盘套现压力重重，历史胜率回溯表示此股有高回撤隐患，建议策略在持仓筛选中将该股降至风控观察区，或停止策略新发加仓信号。
+                <div style="background-color: #eff6ff; border: 1px solid #bfdbfe; border-left: 4px solid var(--color-brand); padding: 14px 16px; border-radius: 0 6px 6px 0; line-height:1.6;">
+                  <div style="display:flex; align-items:center; gap:7px; margin-bottom:8px;">
+                    <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="var(--color-brand)" stroke-width="2.5"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"></path></svg>
+                    <strong style="color:#1e3a8a; font-size:12px; font-weight:700;">LLM 解释层（只解释，不产信号）</strong>
+                  </div>
+                  <p style="font-size:11.5px; color:#1e40af;" id="eg-detail-ai">
+                    Composite score 由结构化数值产生：earnings 低于一致预期、priceImplied 显示前期明显上涨、fundFlow 偏流出、analystRevision 下调。LLM 仅解释这些已计算出的维度，不生成历史信号。
                   </p>
                 </div>
 
                 <!-- Interactive Links with self-built strategies -->
-                <div style="background-color: rgba(59, 130, 246, 0.03); border: 1px dashed var(--border-color); padding: 14px; border-radius:6px; display:flex; justify-content:space-between; align-items:center;">
-                  <div>
-                    <span style="font-size:11px; color:var(--text-secondary);">该事件关联您的自建策略持仓：</span>
-                    <div style="font-weight:600; color:var(--text-bright); margin-top:4px;" id="eg-detail-relation">红利低估值 ETF 轮动策略 (持有约 5.2% 权重)</div>
-                  </div>
-                  <button class="action-btn-primary" id="btn-eg-trigger-action" onclick="expectationGap.triggerDecision()" style="padding: 8px 14px; font-size:11.5px;">
-                    <span>触发风控降仓/卖出决策卡</span>
-                  </button>
+                <div style="background-color: var(--bg-card); border: 1px solid var(--border-color); border-radius:8px; padding: 14px 16px;">
+                  <div style="font-size:10.5px; color:var(--text-muted); font-weight:600; text-transform:uppercase; letter-spacing:0.3px; margin-bottom:4px;">该事件关联您的自建策略持仓</div>
+                  <div style="font-weight:700; color:var(--text-bright); font-size:13px; margin-bottom:12px;" id="eg-detail-relation">红利低估值 ETF 轮动策略 (持有 12.4% 权重)</div>
+                  <button class="action-btn-primary" id="btn-eg-trigger-action" onclick="expectationGap.triggerDecision()" style="width:100%;">触发风控决策卡</button>
                 </div>
 
               </div>
@@ -2307,7 +2321,7 @@
             
             <div class="panel-body" style="gap:20px;">
               <p style="font-size: 11.5px; color: var(--text-secondary); line-height:1.4;">
-                说明：在生成正式下单草稿并送入柜台模拟确认前，系统强制为您核验各项自建策略风控边界。您必须填写并留存主观备注以及确认纪律 checklist，以此作为日后“计划内 vs 计划外交易”盈亏复盘的硬依据。
+                说明：在生成正式下单草稿并送入柜台模拟确认前，系统强制为您核验各项自建策略风控边界。您必须填写并留存主观备注以及确认纪律 checklist，以此作为日后"计划内 vs 计划外交易"盈亏复盘的硬依据。
               </p>
 
               <!-- Dynamic form rows -->
@@ -2441,7 +2455,7 @@
             </div>
             <span>
               1. **唯一策略源**：ReQuant 睿宽秉持严肃量化工具属性，策略源全部为用户<strong>自建策略</strong>，平台不引入、不提供任何外部投资顾问策略，也不做第三方推荐跟单。<br>
-              2. **执行合作合作可行性**：本页面生成的为策略模拟调仓订单草稿。“一键确认下单”仅作为后期与易淘金等第三方交易柜台在执行确认订单及 T-1 净值自算口径对比上的<strong>合作概念演示</strong>。本软件不访问券商真实下单接口，不进行任何真实交易。
+              2. **执行合作合作可行性**：本页面生成的为策略模拟调仓订单草稿。"一键确认下单"仅作为后期与易淘金等第三方交易柜台在执行确认订单及 T-1 净值自算口径对比上的<strong>合作概念演示</strong>。本软件不访问券商真实下单接口，不进行任何真实交易。
             </span>
           </div>
 
@@ -2492,7 +2506,7 @@
                     <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"></path><polyline points="14 2 14 8 20 8"></polyline></svg>
                     <span>历史模拟调仓执行记录与归因日志</span>
                   </div>
-                  <span class="panel-header-subtitle">区分“计划内”与“计划外”是投资纪律的核心</span>
+                  <span class="panel-header-subtitle">区分"计划内"与"计划外"是投资纪律的核心</span>
                 </div>
                 <div class="table-container">
                   <table class="terminal-table" id="pt-logs-table">
@@ -2523,7 +2537,7 @@
                 <span class="form-label" style="color:var(--text-secondary); letter-spacing:1px;">月度自建量化投资纪律评分卡</span>
                 <div class="score-circle-container">
                   <svg width="110" height="110" viewBox="0 0 36 36">
-                    <path stroke="#1e2438" stroke-width="2.5" fill="none" d="M18 2.0845 a 15.9155 15.9155 0 0 1 0 31.831 a 15.9155 15.9155 0 0 1 0 -31.831"/>
+                    <path stroke="#e2e8f0" stroke-width="2.5" fill="none" d="M18 2.0845 a 15.9155 15.9155 0 0 1 0 31.831 a 15.9155 15.9155 0 0 1 0 -31.831"/>
                     <path stroke="var(--color-brand)" stroke-dasharray="85, 100" stroke-width="2.5" stroke-linecap="round" fill="none" d="M18 2.0845 a 15.9155 15.9155 0 0 1 0 31.831 a 15.9155 15.9155 0 0 1 0 -31.831" id="pt-score-circle"/>
                   </svg>
                   <div class="score-value-text" id="pt-discipline-score">85</div>
@@ -2547,7 +2561,7 @@
 
                 <p style="font-size:11px; line-height:1.45; color: var(--text-secondary);">
                   💡 **风控顾问纪律建议：**<br>
-                  本月有 1 笔冲动买入招商银行的计划外操作，导致纪律分被扣，请务必在买入前进行“交易前决策风控卡”30秒冷静期校验。
+                  本月有 1 笔冲动买入招商银行的计划外操作，导致纪律分被扣，请务必在买入前进行"交易前决策风控卡"30秒冷静期校验。
                 </p>
               </div>
 
@@ -2756,14 +2770,18 @@
           name: "贵州茅台",
           event: "2026年Q1财务报告披露",
           gapTag: "high-risk-down",
-          gapLabel: "低于预期且提前上涨 - ⚠️ 警惕利好出尽",
+          gapLabel: "Composite miss · event · 主导 earnings",
+          cadence: "event",
+          dominantDimension: "earnings",
           runup: "+14.82%",
           winrate: "5日下跌概率 72%",
           relation: "红利低估值 ETF 轮动策略 (持有 12.4% 权重)",
-          aiDiagnose: "贵州茅台一季度受到渠道重整拖累，净利润同比增速 10% 逊于市场一致预期的 12.5%（偏离幅度 -8.0%）。而在财报公布前，股价已经在20天内提前拉升了 14.8%。这种典型的‘高热度、低兑现’在历史样本分组中大概率触发事件后获利盘兑现下跌。原有的红利策略应当对茅台进行风险降档限制。",
+          aiDiagnose: "多维 Composite 显示：earnings 低于一致预期，priceImplied 的 preRunup 达 +14.82%，fundFlow 资金边际转弱，analystRevision 目标价修正偏负。LLM 仅解释这些结构化数值，不生成信号、不构成投资建议。",
           matrix: [
-            { metric: "营业收入 (CNY)", consensus: "398.5 亿", actual: "382.4 亿", diff: "-4.04%", status: "warning", direction: "⚠️ 低于预期" },
-            { metric: "归母净利润 (CNY)", consensus: "185.0 亿", actual: "170.2 亿", diff: "-8.00%", status: "warning", direction: "⚠️ 低于预期" }
+            { metric: "earnings", consensus: "一致预期净利 185.0 亿", actual: "实际披露 170.2 亿", diff: "gapRel -8.00% / magnitude 0.80", status: "warning", direction: "negative · event" },
+            { metric: "priceImplied", consensus: "前20日价格隐含预期", actual: "preRunup +14.82%", diff: "magnitude 0.60", status: "warning", direction: "negative · companion" },
+            { metric: "fundFlow", consensus: "北向/大单资金流", actual: "净流出且价格高位", diff: "magnitude 0.42", status: "warning", direction: "negative · companion" },
+            { metric: "analystRevision", consensus: "目标价/评级滚动修正", actual: "近30日下调", diff: "magnitude 0.50", status: "warning", direction: "negative · companion" }
           ]
         },
         {
@@ -2771,14 +2789,18 @@
           name: "宁德时代",
           event: "2026年Q1业绩预告公告",
           gapTag: "low-risk-up",
-          gapLabel: "小幅超预期 (未提前定价) - ✅ 安全",
+          gapLabel: "Composite beat · event · 主导 earnings",
+          cadence: "event",
+          dominantDimension: "earnings",
           runup: "+2.40%",
           winrate: "10日上涨概率 65%",
           relation: "新能源及半导体趋势策略 (持有 31.6% 权重)",
-          aiDiagnose: "宁德一季度电池装机出货量大幅逆势上扬，归母利润预告中位数超市场一致预期 +2.5%。值得注意的是，该股在过去20日仅横盘微涨 +2.4%，预期并未被提前透支定价。‘超预期且未大涨’的组合在历史回测中表现稳定，是趋势加仓的合规安全首选。",
+          aiDiagnose: "earnings 小幅超预期且 priceImplied 未显示明显提前透支，fundFlow 中性偏正，analystRevision 稳定。该解释来自结构化维度，不由 LLM 生成历史信号。",
           matrix: [
-            { metric: "一季度净利润 (CNY)", consensus: "102.4 亿", actual: "105.0 亿", diff: "+2.54%", status: "pass", direction: "📈 小幅超预期" },
-            { metric: "电池出货量 (GWh)", consensus: "92 GWh", actual: "96 GWh", diff: "+4.35%", status: "pass", direction: "📈 超预期" }
+            { metric: "earnings", consensus: "一致预期净利 102.4 亿", actual: "预告中位数 105.0 亿", diff: "gapRel +2.54% / magnitude 0.25", status: "pass", direction: "positive · event" },
+            { metric: "priceImplied", consensus: "前20日价格隐含预期", actual: "preRunup +2.40%", diff: "magnitude 0.08", status: "neutral", direction: "neutral · companion" },
+            { metric: "fundFlow", consensus: "北向/大单资金流", actual: "温和流入", diff: "magnitude 0.20", status: "pass", direction: "positive · companion" },
+            { metric: "analystRevision", consensus: "评级/目标价修正", actual: "维持/小幅上调", diff: "magnitude 0.18", status: "pass", direction: "positive · companion" }
           ]
         },
         {
@@ -2786,14 +2808,17 @@
           name: "500ETF",
           event: "红利及权重股政策调整",
           gapTag: "under-price",
-          gapLabel: "符合预期 (利好已消化) - ⚠️ 防高波动",
+          gapLabel: "Composite inline · companion · 主导 priceImplied",
+          cadence: "companion",
+          dominantDimension: "priceImplied",
           runup: "+8.50%",
           winrate: "5日下行波动率放大",
           relation: "红利低估值 ETF 轮动策略 (持有 13.5% 权重)",
-          aiDiagnose: "中证500在政策微调后出现顺周期资金回撤。预期中等利好政策早已在上周被大宗资金消化，股价近期冲高 +8.5% 后估值性价比衰竭，符合‘利好落地即回调’规律。建议自建轮动逻辑立即剔除该标的。",
+          aiDiagnose: "priceImplied 显示前期已上涨，fundFlow 未继续确认，policy 占位维度在 MVP 中不产信号。Composite 暂以 companion 提示处理。",
           matrix: [
-            { metric: "成分股分红派息率", consensus: "2.42%", actual: "2.45%", diff: "+1.24%", status: "neutral", direction: "✓ 基本符合预期" },
-            { metric: "新政重合度", consensus: "95%", actual: "96%", diff: "+1.05%", status: "neutral", direction: "✓ 符合预期" }
+            { metric: "priceImplied", consensus: "前20日价格隐含预期", actual: "preRunup +8.50%", diff: "magnitude 0.28", status: "warning", direction: "negative · companion" },
+            { metric: "fundFlow", consensus: "资金流确认", actual: "流入放缓", diff: "magnitude 0.16", status: "neutral", direction: "neutral · companion" },
+            { metric: "policy", consensus: "政策力度预期", actual: "MVP 占位维度", diff: "null / 跳过", status: "neutral", direction: "not in MVP" }
           ]
         },
         {
@@ -2801,14 +2826,17 @@
           name: "创业板ETF",
           event: "逆周期科技补贴落实",
           gapTag: "extreme-up",
-          gapLabel: "大幅超预期 (未定价) - 🌟 动量爆发",
+          gapLabel: "Composite bigBeat · event · 主导 policy",
+          cadence: "event",
+          dominantDimension: "policy",
           runup: "-1.50%",
           winrate: "20日反弹上涨概率 78%",
           relation: "红利低估值 ETF 轮动策略 (调仓池关联)",
-          aiDiagnose: "创业板所涉逆周期硬科技研发资金补贴比市场传闻翻倍，实际兑现大幅超预期。股价前期甚至阴跌了 -1.5%，属于彻底的估值真空。此高预期差+低定价的配置是自建动量策略中极具爆发力的套利轮动目标。",
+          aiDiagnose: "页面演示展示 policy 作为 event 型可插拔维度；当前代码 MVP 中该维度为占位，真实接入后只需补 DimensionSource。priceImplied 显示未提前定价。",
           matrix: [
-            { metric: "中央科技补贴专项资金", consensus: "50 亿", actual: "100 亿", diff: "+100%", status: "pass", direction: "🔥 翻倍超预期" },
-            { metric: "核心成分股补贴利得", consensus: "12 亿", actual: "18.5 亿", diff: "+54.1%", status: "pass", direction: "🔥 极大超预期" }
+            { metric: "policy", consensus: "政策力度预期", actual: "实际兑现翻倍", diff: "event 维度示意", status: "pass", direction: "positive · event" },
+            { metric: "priceImplied", consensus: "前20日价格隐含预期", actual: "preRunup -1.50%", diff: "magnitude 0.05", status: "pass", direction: "positive · companion" },
+            { metric: "fundFlow", consensus: "资金流确认", actual: "待接入", diff: "null / 跳过", status: "neutral", direction: "not available" }
           ]
         }
       ],
@@ -2943,7 +2971,7 @@
             tooltipEl.style.display = "block";
             tooltipEl.style.left = Math.max(0, Math.min(e.clientX - pr.left + 8, pr.width - 135)) + "px";
             tooltipEl.style.top = Math.max(5, e.clientY - pr.top - 45) + "px";
-            tooltipEl.innerHTML = `<div style="margin-bottom:3px;color:var(--text-muted);">${near.d}</div><div style="color:var(--color-brand);">净值 ${val}</div><div style="color:#4a5568;margin-top:2px;">沪深300 基准</div>`;
+            tooltipEl.innerHTML = `<div style="margin-bottom:3px;color:var(--text-muted);">${near.d}</div><div style="color:var(--color-brand);">净值 ${val}</div><div style="color:var(--text-muted);margin-top:2px;">沪深300 基准</div>`;
           });
           chartEl.addEventListener("mouseleave", () => { tooltipEl.style.display = "none"; });
         }
@@ -3240,7 +3268,7 @@
           document.getElementById("str-risk-limit").value = limit;
           document.getElementById("str-risk-stop").value = stop;
 
-          reply = `已为您将风控参数注入策略：\n• **单票上限**：${limit}%\n• **止损阈值**：${stop}%\n• **全场均线防御**：开启\n• **连续亏损冷静期**：开启\n\n自建策略草稿已完全结构化。我们在右侧面板生成了直观可编辑的“规则卡片”。您可在右侧微调细节后点击【一键运行历史回测】按钮来验证该策略的牛熊市表现。`;
+          reply = `已为您将风控参数注入策略：\n• **单票上限**：${limit}%\n• **止损阈值**：${stop}%\n• **全场均线防御**：开启\n• **连续亏损冷静期**：开启\n\n自建策略草稿已完全结构化。我们在右侧面板生成了直观可编辑的"规则卡片"。您可在右侧微调细节后点击【一键运行历史回测】按钮来验证该策略的牛熊市表现。`;
           options = ["立即去运行回测验证", "再改写一下调仓逻辑"];
         }
         else if (userText.includes("20日均线突破")) {
@@ -3533,7 +3561,7 @@
           document.getElementById("bt-metric-return").textContent = "+45.20%";
           document.getElementById("bt-metric-drawdown").textContent = "-6.84%";
           document.getElementById("bt-metric-sharpe").textContent = "1.42";
-          document.getElementById("bt-metric-diagnose").textContent = "💡 AI 回测深度诊断：该自建策略在极端历史大盘回撤中（如 2022 年底 200 日线跌破）成功空仓，最大历史回撤被死死控制在 -6.84%，这表明您的“全场均线防御”以及“低估值红利安全边际”策略规则产生了极其优秀的防守合力。夏普 1.42 属于极高性价比的自建策略。过拟合分数：低。";
+          document.getElementById("bt-metric-diagnose").textContent = "💡 AI 回测深度诊断：该自建策略在极端历史大盘回撤中（如 2022 年底 200 日线跌破）成功空仓，最大历史回撤被死死控制在 -6.84%，这表明您的\"全场均线防御\"以及\"低估值红利安全边际\"策略规则产生了极其优秀的防守合力。夏普 1.42 属于极高性价比的自建策略。过拟合分数：低。";
         }
         toast.show("回测计算完成！已生成绩效诊断报告");
       },
@@ -3843,7 +3871,7 @@
       }
     };
 
-    // Expected Difference (Consensus Gap) Module
+    // Multi-dimensional expectation gap module
     const expectationGap = {
       activeCode: "600519",
 
@@ -3862,7 +3890,8 @@
               <span class="eg-badge ${n.gapTag}">${n.gapLabel.split(' - ')[0]}</span>
             </div>
             <div class="eg-news-meta">
-              <span>前期大势定价热度 (20d): ${n.runup}</span>
+              <span>cadence: ${n.cadence || 'companion'} · 主导维度: ${n.dominantDimension || 'priceImplied'}</span>
+              <span>preRunup (20d): ${n.runup}</span>
               <span>${n.winrate}</span>
             </div>
           `;
@@ -3913,13 +3942,13 @@
         // Trigger action mapping depending on gap direction (BUY or SELL config)
         const btn = document.getElementById("btn-eg-trigger-action");
         if (n.gapTag === "high-risk-down" || n.gapTag === "under-price") {
-          btn.textContent = "触发风险减仓/卖出决策卡";
+          btn.textContent = "触发高风险风控决策卡";
           btn.className = "action-btn-primary";
-          btn.style.backgroundColor = "var(--color-danger)";
+          btn.style.cssText = "width:100%; background:linear-gradient(135deg,#e11d48,#be123c);";
         } else {
-          btn.textContent = "触发动量买入/建仓决策卡";
+          btn.textContent = "触发策略纪律决策卡";
           btn.className = "action-btn-primary";
-          btn.style.backgroundColor = "var(--color-brand)";
+          btn.style.cssText = "width:100%;";
         }
       },
 
@@ -4511,6 +4540,425 @@
     // Run core app
     window.onload = () => {
       app.init();
+      realData.init();
+    };
+  </script>
+
+  <script>
+    // ============================================================
+    // 真实数据接线层：策略生成(LLM) → 回测(packages/engine) → 复盘
+    // 后端：src/server/index.ts (bun run src/server/index.ts, :3007)
+    // API 不可用时所有流程自动回退到上方的离线 mock 逻辑。
+    // ============================================================
+    const API_BASE = location.origin.startsWith("http") ? "" : "http://localhost:3007";
+
+    const api = {
+      async get(path) {
+        const res = await fetch(API_BASE + path);
+        if (!res.ok) throw new Error(`${path} -> HTTP ${res.status}`);
+        return res.json();
+      },
+      async post(path, body) {
+        const res = await fetch(API_BASE + path, {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify(body)
+        });
+        const data = await res.json().catch(() => ({}));
+        if (!res.ok) throw new Error(data.error || `${path} -> HTTP ${res.status}`);
+        return data;
+      }
+    };
+
+    function fmtPct(v, digits = 2) {
+      const pct = (v * 100).toFixed(digits);
+      return (v >= 0 ? "+" : "") + pct + "%";
+    }
+
+    function classifyNewsType(title) {
+      if (/财报|净利|业绩|季报|年报|营收/.test(title)) return "earnings";
+      if (/评级|研报|目标价|金股|推荐/.test(title)) return "report";
+      if (/公告|回购|增持|减持|发行|利率|分红|质押/.test(title)) return "announcement";
+      if (/资金|流入|流出|换手|龙虎榜|主力/.test(title)) return "fundFlow";
+      if (/政策|证监会|央行|降准|降息|IPO/.test(title)) return "policy";
+      return "sentiment";
+    }
+
+    const realData = {
+      live: false,
+      health: null,
+      spec: null,          // 最近一次 LLM/规则生成的策略规格
+      lastBacktest: null,
+      newsItems: [],
+      newsFilter: "all",
+      conviction: 2,
+
+      async init() {
+        try {
+          this.health = await api.get("/api/health");
+          this.live = true;
+        } catch (e) {
+          console.warn("真实数据服务不可用，保持离线 mock 模式：", e.message);
+          return;
+        }
+        this.setupChat();
+        this.overrideBacktest();
+        this.injectReviewPanel();
+        this.refreshReview();
+        toast.show(`已连接真实数据服务：${this.health.universe.map(u => u.name).join("、")}，${this.health.tradingDays.count} 个交易日`);
+      },
+
+      symbolName(code) {
+        const hit = (this.health?.universe || []).find(u => u.code === code);
+        return hit ? `${code} ${hit.name}` : code;
+      },
+
+      // ---- 智能对话：真实 LLM 策略生成 ----
+      setupChat() {
+        const td = this.health.tradingDays;
+        chat.dialogues[0] = {
+          sender: "assistant",
+          text: `您好！我是 ReQuant 策略助理。<b style="color:var(--color-safe)">真实数据模式已连接</b>：本地行情快照覆盖 ${this.health.universe.map(u => u.code + "（" + u.name + "）").join("、")}，${td.from} ~ ${td.to} 共 ${td.count} 个交易日（前复权日线）。\n用自然语言描述您的投资逻辑，我会调用大模型把它转成可回测的结构化规则——所有规则透明可改，没有黑盒信号。`,
+          options: [
+            "广发证券和科创50ETF 的 20日均线趋势策略，跌破均线就空仓，止损8%",
+            "两个标的之间做20日动量轮动，强者恒强，动量为负就空仓防御",
+            "等权长期持有这两个标的，单票仓位不超过一半"
+          ]
+        };
+        chat.render();
+
+        const original = chat.processResponse.bind(chat);
+        chat.processResponse = async (userText) => {
+          if (!this.live) return original(userText);
+          if (/立即去运行回测|再改写一下/.test(userText)) return original(userText);
+
+          chat.dialogues.push({ sender: "assistant", text: "正在调用大模型解析您的投资意图……" });
+          chat.render();
+          try {
+            const res = await api.post("/api/strategy/generate", { intent: userText });
+            this.spec = res.spec;
+            this.fillCardFromSpec(res.spec);
+            const s = res.spec;
+            const typeLabel = { maTrend: "均线趋势", momentumRotation: "动量轮动", buyHold: "买入持有" }[s.type] || s.type;
+            const paramBits = [];
+            if (s.params.maPeriod) paramBits.push(`均线周期 ${s.params.maPeriod} 日`);
+            if (s.params.momentumPeriod) paramBits.push(`动量回看 ${s.params.momentumPeriod} 日`);
+            paramBits.push(`单票上限 ${(s.params.maxPositionWeight * 100).toFixed(0)}%`);
+            paramBits.push(`总仓位上限 ${(s.params.maxTotalExposure * 100).toFixed(0)}%`);
+            if (s.params.stopLoss) paramBits.push(`止损 ${(s.params.stopLoss * 100).toFixed(0)}%`);
+            chat.dialogues[chat.dialogues.length - 1] = {
+              sender: "assistant",
+              text: `已通过${res.source === "llm" ? "大模型" : "规则解析（LLM 暂不可用，关键词兜底）"}生成结构化策略：\n• <b>策略名</b>：${s.name}\n• <b>类型</b>：${typeLabel}\n• <b>标的</b>：${s.symbols.map(c => this.symbolName(c)).join("、")}\n• <b>参数</b>：${paramBits.join("，")}\n• <b>映射理由</b>：${s.rationale}\n\n右侧卡片已同步填入，您可以微调后点击【一键运行历史回测】，将在真实行情上沙盘验证。`,
+              options: null
+            };
+            chat.render();
+          } catch (e) {
+            chat.dialogues[chat.dialogues.length - 1] = {
+              sender: "assistant",
+              text: `大模型服务暂时不可用（${e.message}），已切换到离线规则解析。`,
+              options: null
+            };
+            chat.render();
+            original(userText);
+          }
+        };
+      },
+
+      fillCardFromSpec(s) {
+        document.getElementById("str-name").value = s.name;
+        document.getElementById("str-pool").value = s.symbols.join(", ");
+        document.getElementById("str-freq").value = s.type === "buyHold" ? "monthly" : "signal";
+        const logicText = {
+          maTrend: `收盘价站上 ${s.params.maPeriod || 20} 日均线买入，跌破即空仓（逐日核验，次日开盘执行）`,
+          momentumRotation: `按过去 ${s.params.momentumPeriod || 20} 个交易日涨幅轮动持有最强标的，动量为负全体空仓防御`,
+          buyHold: "等权买入并长期持有，偏离 2% 以上时再平衡"
+        }[s.type];
+        document.getElementById("str-logic").value = logicText || s.rationale;
+        document.getElementById("str-risk-limit").value = Math.round(s.params.maxPositionWeight * 100);
+        if (s.params.stopLoss) document.getElementById("str-risk-stop").value = -Math.round(s.params.stopLoss * 100);
+      },
+
+      // 用户可能手动改过卡片，回测前从卡片回读规格
+      specFromCard() {
+        const universe = (this.health?.universe || []).map(u => u.code);
+        const pool = document.getElementById("str-pool").value
+          .split(/[,，]/).map(x => x.trim()).filter(x => /^\d{6}$/.test(x) && universe.includes(x));
+        const logic = document.getElementById("str-logic").value;
+        const base = this.spec || { params: {} };
+        let type = base.type || "buyHold";
+        if (/均线|趋势|突破/.test(logic)) type = "maTrend";
+        else if (/动量|轮动/.test(logic)) type = "momentumRotation";
+        const periodMatch = logic.match(/(\d{1,3})\s*(?:日|个交易日)/);
+        const period = periodMatch ? Number(periodMatch[1]) : undefined;
+        const limitPct = parseFloat(document.getElementById("str-risk-limit").value);
+        const stopPct = parseFloat(document.getElementById("str-risk-stop").value);
+        const params = {
+          maxPositionWeight: Number.isFinite(limitPct) ? Math.min(1, Math.max(0.05, limitPct / 100)) : 0.5,
+          maxTotalExposure: base.params.maxTotalExposure || 0.8
+        };
+        if (type === "maTrend") params.maPeriod = period || base.params.maPeriod || 20;
+        if (type === "momentumRotation") params.momentumPeriod = period || base.params.momentumPeriod || 20;
+        if (Number.isFinite(stopPct) && Math.abs(stopPct) >= 2) params.stopLoss = Math.min(0.5, Math.abs(stopPct) / 100);
+        return {
+          name: document.getElementById("str-name").value || "未命名策略",
+          type,
+          symbols: pool.length > 0 ? pool : universe,
+          params,
+          rationale: base.rationale || "由策略卡片配置构建"
+        };
+      },
+
+      // ---- 回测：真实行情 + packages/engine ----
+      overrideBacktest() {
+        const originalRun = backtest.run.bind(backtest);
+        backtest.run = async () => {
+          if (!this.live) return originalRun();
+
+          const consolePanel = document.getElementById("backtest-loading-panel");
+          const resultsPanel = document.getElementById("backtest-results-panel");
+          const runBtn = document.getElementById("btn-run-backtest");
+          consolePanel.style.display = "block";
+          resultsPanel.style.display = "none";
+          runBtn.disabled = true;
+          runBtn.style.opacity = "0.6";
+
+          const spec = this.specFromCard();
+          const td = this.health.tradingDays;
+          const logConsole = document.getElementById("backtest-console-log");
+          logConsole.innerHTML = "";
+          const log = (line) => {
+            const p = document.createElement("div");
+            p.textContent = `[${new Date().toLocaleTimeString()}] ${line}`;
+            logConsole.appendChild(p);
+            logConsole.scrollTop = logConsole.scrollHeight;
+          };
+          log(`初始化 ReQuant 回测引擎（packages/engine，真实数据模式）...`);
+          log(`标的：${spec.symbols.map(c => this.symbolName(c)).join("、")}`);
+          log(`行情：本地快照 前复权日线 ${td.from} ~ ${td.to}（${td.count} 个交易日）`);
+          log(`策略类型：${spec.type}，参数 ${JSON.stringify(spec.params)}`);
+          log(`成本模型：佣金 0.025%（最低5元）+ 滑点 2bp + 卖出印花税 0.05%，次日开盘价执行`);
+          log(`正在逐日沙盘模拟……`);
+
+          try {
+            const res = await api.post("/api/backtest", { spec });
+            this.lastBacktest = res;
+            log(`完成：${res.equityCurve.length} 个净值点，成交 ${res.tradeCount} 笔，风控干预 ${res.decisionCardCount} 次`);
+            setTimeout(() => this.showRealResults(res), 400);
+          } catch (e) {
+            log(`回测失败：${e.message}`);
+            runBtn.disabled = false;
+            runBtn.style.opacity = "1";
+            toast.show("真实回测失败：" + e.message);
+          }
+        };
+      },
+
+      showRealResults(res) {
+        document.getElementById("backtest-loading-panel").style.display = "none";
+        const resultsPanel = document.getElementById("backtest-results-panel");
+        resultsPanel.style.display = "block";
+        const runBtn = document.getElementById("btn-run-backtest");
+        runBtn.disabled = false;
+        runBtn.style.opacity = "1";
+
+        const m = res.metrics;
+        document.getElementById("bt-metric-return").textContent = fmtPct(m.totalReturn);
+        document.getElementById("bt-metric-drawdown").textContent = fmtPct(m.maxDrawdown);
+        document.getElementById("bt-metric-sharpe").textContent = m.sharpe.toFixed(2);
+
+        document.getElementById("bt-data-source-mode").textContent = "本地真实快照（akshare/腾讯导出，前复权）";
+        document.getElementById("bt-frequency").textContent = "日频信号，次日开盘价执行";
+        document.getElementById("bt-factor-price").textContent = res.spec.symbols.map(c => this.symbolName(c)).join("、") + " 日线";
+        document.getElementById("bt-factor-gap").textContent = "未启用（本策略为纯价格规则）";
+        document.getElementById("bt-data-range").textContent = `${res.startDate} ~ ${res.endDate}（${res.equityCurve.length} 个净值点）`;
+        document.getElementById("bt-source-note").textContent = res.notes.join("；") + `；总成交 ${res.tradeCount} 笔，风控干预 ${res.decisionCardCount} 次`;
+
+        const benchStart = res.benchmarkCurve[0]?.equity || res.initialCash;
+        const benchEnd = res.benchmarkCurve[res.benchmarkCurve.length - 1]?.equity || benchStart;
+        const benchReturn = benchEnd / benchStart - 1;
+        const excess = m.totalReturn - benchReturn;
+        document.getElementById("bt-metric-diagnose").textContent =
+          `真实历史回测（非模拟数字）：累计 ${fmtPct(m.totalReturn)} vs 等权基准 ${fmtPct(benchReturn)}（超额 ${fmtPct(excess)}）。` +
+          `年化 ${fmtPct(m.annualReturn)}，波动率 ${fmtPct(m.volatility)}，交易胜率 ${(m.winRate * 100).toFixed(1)}%，盈亏比 ${m.profitFactor.toFixed(2)}，` +
+          `最大连亏 ${m.maxConsecutiveLosses} 笔。最大回撤 ${fmtPct(m.maxDrawdown)} 发生在真实行情路径上，请确认您能承受同等亏损再创建虚拟账户。`;
+
+        this.drawCurves(res);
+        toast.show("真实行情回测完成");
+      },
+
+      drawCurves(res) {
+        const svg = document.getElementById("svg-backtest-chart");
+        const W = 400, H = 110, x0 = 20, x1 = 380, y0 = 14, y1 = 96;
+        const eq = res.equityCurve, bench = res.benchmarkCurve;
+        if (!eq.length) return;
+        const all = eq.map(p => p.equity).concat(bench.map(p => p.equity));
+        const min = Math.min(...all), max = Math.max(...all);
+        const sx = (i, n) => x0 + (x1 - x0) * (n <= 1 ? 0 : i / (n - 1));
+        const sy = (v) => max === min ? (y0 + y1) / 2 : y1 - (y1 - y0) * ((v - min) / (max - min));
+        const path = (pts) => {
+          const step = Math.max(1, Math.floor(pts.length / 160));
+          let d = "";
+          for (let i = 0; i < pts.length; i += step) {
+            d += (d ? " L " : "M ") + sx(i, pts.length).toFixed(1) + "," + sy(pts[i].equity).toFixed(1);
+          }
+          const last = pts[pts.length - 1];
+          d += " L " + x1 + "," + sy(last.equity).toFixed(1);
+          return d;
+        };
+        svg.innerHTML =
+          `<line x1="${x0}" y1="${y1}" x2="${x1}" y2="${y1}" stroke="#cbd5e1"/>` +
+          `<path d="${path(bench)}" fill="none" stroke="#94a3b8" stroke-width="1" stroke-dasharray="2,1"/>` +
+          `<path d="${path(eq)}" fill="none" stroke="var(--color-brand)" stroke-width="2"/>` +
+          `<text x="22" y="20" fill="var(--color-brand)" font-size="9" font-family="monospace">策略净值（真实回测）</text>` +
+          `<text x="22" y="32" fill="#718096" font-size="9" font-family="monospace">等权持有基准</text>`;
+      },
+
+      // ---- 复盘：真实资讯标注 × 判断力报告 ----
+      injectReviewPanel() {
+        const page = document.getElementById("page-post-trade");
+        const panel = document.createElement("div");
+        panel.className = "panel-card";
+        panel.style.marginBottom = "20px";
+        panel.innerHTML = `
+          <div class="panel-header">
+            <div class="panel-header-title">
+              <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 11a9 9 0 0 1 9 9"></path><path d="M4 4a16 16 0 0 1 16 16"></path><circle cx="5" cy="19" r="1"></circle></svg>
+              <span>真实资讯标注 × 判断力复盘</span>
+            </div>
+            <span class="panel-header-subtitle">真实新闻 + 真实行情验证：看完资讯记录涨跌倾向，到期回验方向命中率（演示模式：标注时间按资讯发布时刻回填）</span>
+          </div>
+          <div style="display:grid; grid-template-columns: 5.5fr 4.5fr; gap:16px; padding:14px;">
+            <div>
+              <div style="display:flex; gap:8px; margin-bottom:8px; align-items:center;">
+                <span style="font-size:11px; color:var(--text-secondary);">标的：</span>
+                <button class="chat-option-btn" style="padding:2px 10px;" onclick="realData.setNewsFilter('all')">全部</button>
+                <button class="chat-option-btn" style="padding:2px 10px;" onclick="realData.setNewsFilter('000776')">广发证券</button>
+                <button class="chat-option-btn" style="padding:2px 10px;" onclick="realData.setNewsFilter('588000')">科创50ETF</button>
+                <span style="font-size:11px; color:var(--text-secondary); margin-left:12px;">信心：</span>
+                <select id="rr-conviction" style="font-size:11px; background:var(--bg-input); color:var(--text-bright); border:1px solid var(--border-color); border-radius:4px; padding:2px 4px;" onchange="realData.conviction=Number(this.value)">
+                  <option value="1">1 随手记</option>
+                  <option value="2" selected>2 有依据</option>
+                  <option value="3">3 强信念</option>
+                </select>
+              </div>
+              <div id="rr-news-list" style="max-height:360px; overflow-y:auto; display:flex; flex-direction:column; gap:6px;"></div>
+            </div>
+            <div>
+              <div id="rr-review-body" style="font-size:11.5px; color:var(--text-secondary);">加载复盘报告中……</div>
+            </div>
+          </div>`;
+        page.insertBefore(panel, page.firstElementChild);
+      },
+
+      setNewsFilter(f) {
+        this.newsFilter = f;
+        this.renderNews();
+      },
+
+      async refreshReview() {
+        try {
+          const [newsRes, reviewRes] = await Promise.all([
+            api.get("/api/news?limit=120"),
+            api.post("/api/review", { windows: [1, 5, 20] })
+          ]);
+          this.newsItems = newsRes.items;
+          this.reviewData = reviewRes;
+          this.renderNews();
+          this.renderReview();
+        } catch (e) {
+          const body = document.getElementById("rr-review-body");
+          if (body) body.textContent = "复盘服务不可用：" + e.message;
+        }
+      },
+
+      renderNews() {
+        const box = document.getElementById("rr-news-list");
+        if (!box) return;
+        const items = this.newsItems
+          .filter(it => this.newsFilter === "all" || it.code === this.newsFilter)
+          .slice(0, 40);
+        box.innerHTML = items.map(it => {
+          const t = new Date(it.publishTime);
+          const time = `${String(t.getMonth() + 1).padStart(2, "0")}-${String(t.getDate()).padStart(2, "0")} ${String(t.getHours()).padStart(2, "0")}:${String(t.getMinutes()).padStart(2, "0")}`;
+          const chip = it.code === "000776" ? "广发" : "科创50";
+          const actions = it.judged
+            ? `<span style="color:var(--color-safe); font-size:10.5px;">✓ 已标注</span>`
+            : `<button class="chat-option-btn" style="padding:1px 8px; font-size:10.5px; color:var(--color-danger); border-color:var(--color-danger);" onclick="realData.annotate('${it.id}','bullish')">看多</button>
+               <button class="chat-option-btn" style="padding:1px 8px; font-size:10.5px; color:var(--color-safe); border-color:var(--color-safe);" onclick="realData.annotate('${it.id}','bearish')">看空</button>
+               <button class="chat-option-btn" style="padding:1px 8px; font-size:10.5px;" onclick="realData.annotate('${it.id}','neutral')">中性</button>`;
+          return `<div style="border:1px solid var(--border-color); border-radius:6px; padding:6px 10px; background:var(--bg-terminal);">
+            <div style="display:flex; gap:8px; align-items:center; font-size:10.5px; color:var(--text-muted);">
+              <span>${time}</span><span style="border:1px solid var(--border-color); border-radius:3px; padding:0 4px;">${chip}</span><span>${it.newsSource}</span>
+              <span style="margin-left:auto; display:flex; gap:4px;">${actions}</span>
+            </div>
+            <div style="font-size:11.5px; color:var(--text-bright); margin-top:3px; line-height:1.4;">${it.title}</div>
+          </div>`;
+        }).join("") || `<div style="color:var(--text-muted); font-size:11px; padding:12px;">无资讯</div>`;
+      },
+
+      async annotate(newsId, direction) {
+        const item = this.newsItems.find(it => it.id === newsId);
+        if (!item) return;
+        try {
+          await api.post("/api/judgments", {
+            newsId,
+            symbol: item.code,
+            direction,
+            conviction: this.conviction,
+            newsType: classifyNewsType(item.title),
+            judgedAt: item.publishTime
+          });
+          toast.show(`已记录：${direction === "bullish" ? "看多" : direction === "bearish" ? "看空" : "中性"} ${this.symbolName(item.code)}`);
+          this.refreshReview();
+        } catch (e) {
+          toast.show("标注失败：" + e.message);
+        }
+      },
+
+      renderReview() {
+        const body = document.getElementById("rr-review-body");
+        if (!body) return;
+        const data = this.reviewData;
+        if (!data || data.judgmentCount === 0) {
+          body.innerHTML = `<div style="padding:16px; text-align:center; color:var(--text-muted);">还没有标注。在左侧对真实资讯记录您的涨跌倾向，系统将用真实行情验证您的判断。</div>`;
+          return;
+        }
+        const report = data.report;
+        const dirLabel = { bullish: "看多", bearish: "看空", neutral: "中性" };
+        const cell = (m) => {
+          if (!m || m.sampleCount === 0) return `<td style="color:var(--text-muted);">—</td>`;
+          if (m.insufficient && m.sampleCount === 0) return `<td style="color:var(--text-muted);">样本不足</td>`;
+          const color = m.hitRate >= 0.5 ? "var(--color-danger)" : "var(--color-safe)";
+          const ret = m.avgDirectionalReturn !== 0 ? `<br><span style="font-size:9.5px; color:var(--text-muted);">${fmtPct(m.avgDirectionalReturn, 1)}</span>` : "";
+          return `<td><span style="color:${color}; font-weight:700;">${(m.hitRate * 100).toFixed(0)}%</span><span style="font-size:9.5px; color:var(--text-muted);"> /${m.sampleCount}</span>${ret}</td>`;
+        };
+        const rows = Object.entries(report.byDirection)
+          .map(([dir, wins]) => `<tr><td>${dirLabel[dir] || dir}</td>${report.windows.map(w => cell(wins[w])).join("")}</tr>`)
+          .join("");
+        const convRows = Object.entries(report.byConviction || {}).sort()
+          .map(([c, wins]) => `<tr><td>信心${c}</td>${report.windows.map(w => cell(wins[w])).join("")}</tr>`)
+          .join("");
+        const typeRows = Object.entries(report.byNewsType || {})
+          .map(([t, wins]) => `<tr><td>${t}</td>${report.windows.map(w => cell(wins[w])).join("")}</tr>`)
+          .join("");
+        body.innerHTML = `
+          <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:8px;">
+            <span style="color:var(--text-bright); font-weight:700;">方向命中率（共 ${data.judgmentCount} 条标注，真实行情验证）</span>
+            <button class="chat-option-btn" style="padding:2px 10px; font-size:10.5px;" onclick="realData.refreshReview()">刷新</button>
+          </div>
+          <table class="terminal-table" style="width:100%;">
+            <thead><tr><th>维度</th>${report.windows.map(w => `<th>${w}日</th>`).join("")}</tr></thead>
+            <tbody>
+              <tr><td><b>整体</b></td>${report.windows.map(w => cell(report.overall[w])).join("")}</tr>
+              ${rows}${convRows ? `<tr><td colspan="${report.windows.length + 1}" style="color:var(--text-muted); font-size:10px;">按信心强度</td></tr>${convRows}` : ""}
+              ${typeRows ? `<tr><td colspan="${report.windows.length + 1}" style="color:var(--text-muted); font-size:10px;">按资讯类型</td></tr>${typeRows}` : ""}
+            </tbody>
+          </table>
+          <p style="font-size:10.5px; color:var(--text-muted); line-height:1.5; margin-top:8px;">
+            命中定义：看多=后续上涨，看空=后续下跌，中性=|涨跌|≤2%；收益为方向调整后均值（看空取反）。
+            ${report.skipped.length > 0 ? `${report.skipped.length} 条标注因超出行情日历被跳过（如最新资讯尚无次日行情）。` : ""}
+          </p>`;
+      }
     };
   </script>
 </body>

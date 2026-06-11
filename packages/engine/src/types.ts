@@ -24,6 +24,7 @@ export interface StrategyContext {
   index: number;
   history(symbol: string, lookback?: number): Bar[];
   indicator(symbol: string, name: string): number | undefined;
+  expectationGap?: (symbol: string) => unknown;
   portfolio: PortfolioSnapshot;
   params: Record<string, unknown>;
 }

@@ -1,8 +1,37 @@
-import type { RawNewsItem, ReportedFinancials } from "../types";
+import type { Bar } from "../../../engine/src/types";
+import type { Cadence, DimensionGap, DimensionId, RawNewsItem, ReportedFinancials } from "../types";
 
 export interface NewsSource {
   // 拉取某时间窗内、可选限定标的的资讯。拉取式，分页由实现内部处理。
   fetchNews(opts: { from: string; to: string; symbols?: string[] }): Promise<RawNewsItem[]>;
+}
+
+export interface DimensionSource {
+  readonly dimension: DimensionId;
+  readonly cadence: Cadence;
+  compute(symbol: string, asOf: string, ctx: NewsContext): Promise<DimensionGap | null>;
+}
+
+export interface NewsContext {
+  bars(symbol: string, lookback?: number): Bar[];
+  benchmark?(symbol: string, asOf: string): number | undefined;
+  fundFlow?(symbol: string, asOf: string): Promise<FundFlowData | null>;
+  analystSnapshot?(symbol: string, asOf: string): Promise<AnalystData | null>;
+  financials?: FinancialsSource;
+  consensus?: ExpectationSource;
+}
+
+export interface FundFlowData {
+  northbound?: number;
+  bigOrderNet?: number;
+  lhbNet?: number;
+  turnover?: number;
+}
+
+export interface AnalystData {
+  ratingTrend?: 'up' | 'down' | 'flat';
+  targetPriceChange?: number;
+  revisionCount30d?: number;
 }
 
 export interface FinancialsSource {

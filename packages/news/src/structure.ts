@@ -1,4 +1,4 @@
-import type { RawNewsItem, StructuredNews, NewsType } from "./types";
+import type { DimensionId, RawNewsItem, StructuredNews, NewsType } from "./types";
 
 export function structure(raw: RawNewsItem): StructuredNews {
   const eventType = raw.type;
@@ -7,6 +7,7 @@ export function structure(raw: RawNewsItem): StructuredNews {
   let direction: 'positive' | 'negative' | 'neutral' | 'uncertain' = 'neutral';
   let importance = 0.5;
   let sentiment = 0.0;
+  let mapsToDimension: DimensionId | undefined;
   const triggersRiskRule: string[] = [];
 
   const titleAndBody = `${raw.title} ${raw.body ?? ""}`;
@@ -17,6 +18,7 @@ export function structure(raw: RawNewsItem): StructuredNews {
     // They are marked as 'uncertain' first, to be overwritten later by analyzer.
     direction = 'uncertain';
     importance = 0.8;
+    mapsToDimension = 'earnings';
     
     // Simple sentiment check
     if (titleAndBody.includes("大幅增长") || titleAndBody.includes("暴增") || titleAndBody.includes("上修")) {
@@ -40,9 +42,15 @@ export function structure(raw: RawNewsItem): StructuredNews {
     } else if (titleAndBody.includes("合并") || titleAndBody.includes("并购") || titleAndBody.includes("重组")) {
       direction = 'positive';
       sentiment = 0.4;
+      mapsToDimension = 'ma';
+    } else if (titleAndBody.includes("中标") || titleAndBody.includes("合同") || titleAndBody.includes("订单")) {
+      direction = 'positive';
+      sentiment = 0.4;
+      mapsToDimension = 'contract';
     }
   } else if (eventType === 'rating') {
     importance = 0.4;
+    mapsToDimension = 'analystRevision';
     if (raw.ratingChange === 'up' || titleAndBody.includes("上调")) {
       direction = 'positive';
       sentiment = 0.5;
@@ -54,6 +62,7 @@ export function structure(raw: RawNewsItem): StructuredNews {
     }
   } else if (eventType === 'report') {
     importance = 0.3;
+    mapsToDimension = 'analystRevision';
     if (titleAndBody.includes("推荐") || titleAndBody.includes("买入") || titleAndBody.includes("跑赢大盘")) {
       direction = 'positive';
       sentiment = 0.3;
@@ -63,6 +72,7 @@ export function structure(raw: RawNewsItem): StructuredNews {
     }
   } else if (eventType === 'policy') {
     importance = 0.5;
+    mapsToDimension = 'policy';
     if (titleAndBody.includes("利好") || titleAndBody.includes("支持") || titleAndBody.includes("鼓励")) {
       direction = 'positive';
       sentiment = 0.4;
@@ -72,6 +82,11 @@ export function structure(raw: RawNewsItem): StructuredNews {
     }
   } else if (eventType === 'abnormal') {
     importance = 0.4;
+    if (titleAndBody.includes("龙虎榜") || titleAndBody.includes("北向") || titleAndBody.includes("资金")) {
+      mapsToDimension = 'fundFlow';
+    } else {
+      mapsToDimension = 'priceImplied';
+    }
     if (titleAndBody.includes("大涨") || titleAndBody.includes("涨停")) {
       direction = 'positive';
       sentiment = 0.6;
@@ -79,6 +94,19 @@ export function structure(raw: RawNewsItem): StructuredNews {
       direction = 'negative';
       sentiment = -0.6;
     }
+  } else if (eventType === 'fundFlow') {
+    importance = 0.5;
+    mapsToDimension = 'fundFlow';
+    if (titleAndBody.includes("流入") || titleAndBody.includes("净买入")) {
+      direction = 'positive';
+      sentiment = 0.4;
+    } else if (titleAndBody.includes("流出") || titleAndBody.includes("净卖出")) {
+      direction = 'negative';
+      sentiment = -0.4;
+    }
+  } else if (eventType === 'research') {
+    importance = 0.4;
+    mapsToDimension = 'researchIntensity';
   }
 
   // Sentiment scoring dictionary fallback (Chinese simple sentiment vocabulary)
@@ -115,6 +143,7 @@ export function structure(raw: RawNewsItem): StructuredNews {
     sentiment,
     freshness,
     triggersRiskRule: triggersRiskRule.length > 0 ? triggersRiskRule : undefined,
+    mapsToDimension,
     eligibleForEventBacktest,
   };
 }

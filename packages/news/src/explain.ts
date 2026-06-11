@@ -1,22 +1,53 @@
-import type { ExpectationGap, StructuredNews } from "./types";
+import type { CompositeExpectationGap, ExpectationGap, StructuredNews } from "./types";
+
+type ExplainableGap = ExpectationGap | CompositeExpectationGap;
+
+function isCompositeGap(gap: ExplainableGap): gap is CompositeExpectationGap {
+  return "score" in gap && "dominantDimension" in gap;
+}
+
+function sanitizeAdvice(text: string): string {
+  return text
+    .replace(/建议(?:立即)?(?:买入|卖出|加仓|减仓|清仓)[^。.!?]*(?:[。.!?]|$)/g, "")
+    .replace(/(?:买入|卖出|加仓|减仓|清仓)/g, "")
+    .trim();
+}
+
+function tierText(tier?: "L1" | "L2" | "L3"): string {
+  return tier === "L3" ? "L3 一致预期数据" : tier === "L2" ? "L2 历史/预告数据" : "L1 价格隐含数据";
+}
 
 /**
  * Generates a human-readable interpretation of the expectation gap and realization risk.
  * Strict boundary: Explains computed metrics, never outputs direct investment recommendations.
  */
 export async function explainGap(
-  gap: ExpectationGap,
+  gap: ExplainableGap,
   news: StructuredNews,
   client?: { complete(systemPrompt: string, userPrompt: string): Promise<string> }
 ): Promise<string> {
   const runupPct = (gap.preRunup * 100).toFixed(1);
-  const tierText = gap.tier === "L3" ? "L3 一致预期数据" : gap.tier === "L2" ? "L2 历史/预告数据" : "L1 价格隐含数据";
+  const dataTierText = tierText(gap.tier);
   
   if (client) {
-    const systemPrompt = `你是一个专业的量化/基本面分析师。你需要客观、精炼地用两句话解释预期差背景与预期兑现风险（为何是高、中、低）。必须注明数据档位（L1/L2/L3）。绝不给出具体投资、买入、卖出建议。`;
-    const userPrompt = `股票代码: ${gap.symbol}
+    const systemPrompt = `你是一个专业的量化/基本面分析师。你需要客观、精炼地用两句话解释预期差背景与预期兑现风险（为何是高、中、低）。必须注明数据档位（L1/L2/L3）和 cadence。绝不给出具体投资、买入、卖出建议。`;
+    const userPrompt = isCompositeGap(gap)
+      ? `股票代码: ${gap.symbol}
 计算基准: ${gap.asOf}
-分析档位: ${tierText}
+综合分数: ${gap.score}
+综合方向: ${gap.direction}
+主导维度: ${gap.dominantDimension}
+cadence: ${gap.cadence}
+分析档位: ${dataTierText}
+资讯事件: ${news.raw.title}
+披露前20日涨幅: ${runupPct}%
+综合兑现风险: ${gap.realizationRisk}
+参与维度: ${gap.contributing.map((item) => `${item.dimension}:${item.direction}:${item.magnitude}`).join(", ")}
+
+请只解释这些已计算出的结构化信号，不要补编数字，不要给交易建议：`
+      : `股票代码: ${gap.symbol}
+计算基准: ${gap.asOf}
+分析档位: ${dataTierText}
 资讯事件: ${news.raw.title}
 实际值: ${gap.actual ?? "无"}
 预期值: ${gap.expected ?? "无"}
@@ -27,10 +58,17 @@ export async function explainGap(
 请进行客观归因分析：`;
     try {
       const resp = await client.complete(systemPrompt, userPrompt);
-      return resp.trim();
+      return sanitizeAdvice(resp);
     } catch (e) {
       // Fall through to deterministic generator if client fails
     }
+  }
+
+  if (isCompositeGap(gap)) {
+    const contributorText = gap.contributing
+      .map((item) => `${item.dimension}${item.direction === "negative" ? "偏负" : item.direction === "positive" ? "偏正" : "中性"}`)
+      .join("、");
+    return `【多维预期差｜${dataTierText}｜cadence=${gap.cadence}】主导维度为 ${gap.dominantDimension}，综合分数 ${gap.score}、方向 ${gap.direction}，披露前20日涨幅 ${runupPct}%，兑现风险为 ${gap.realizationRisk}。参与维度包括 ${contributorText || "无"}，解释仅基于结构化数值信号。`;
   }
 
   // Pure rule-based generator for offline deterministic testing and CI
@@ -49,5 +87,5 @@ export async function explainGap(
     explanation = `基本面业绩符合或超越预期（偏离度 ${devPct}%），且事件前股价未大涨（近20日仅上涨 ${runupPct}%），市场估值未被提前透支，具备较好的基本面防守厚度与兑现安全边际。`;
   }
 
-  return `【基于${tierText}】${explanation}`;
+  return `【基于${dataTierText}】${explanation}`;
 }

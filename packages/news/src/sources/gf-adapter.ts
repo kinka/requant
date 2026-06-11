@@ -22,9 +22,9 @@ export class GFNewsAdapter implements NewsSource {
 export function mapGFItem(raw: any): RawNewsItem {
   // Map simulated Guangfa fields to RawNewsItem
   // TODO: 对接广发实际字段
-  const id = String(raw.gf_id || raw.id || Math.random());
   const title = String(raw.gf_title || raw.title || "");
   const publishTime = String(raw.gf_publish_time || raw.publishTime || new Date().toISOString());
+  const id = String(raw.gf_id || raw.id || `gf_${publishTime}_${title}`.replace(/\s+/g, "_"));
   
   // Map Guangfa news category to NewsType
   let type: NewsType = 'sentiment';
@@ -43,6 +43,10 @@ export function mapGFItem(raw: any): RawNewsItem {
     type = 'policy';
   } else if (gfCategory === 'yd' || gfCategory === 'abnormal') {
     type = 'abnormal';
+  } else if (gfCategory === 'zjl' || gfCategory === 'fundflow' || gfCategory === 'fund_flow') {
+    type = 'fundFlow';
+  } else if (gfCategory === 'dy' || gfCategory === 'research') {
+    type = 'research';
   }
 
   const symbols = Array.isArray(raw.gf_symbols || raw.symbols) 

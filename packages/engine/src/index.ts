@@ -8,4 +8,8 @@ export * from "./metrics";
 export * from "./portfolio";
 export * from "./risk-hooks";
 export * from "./series";
+export * from "./factors/builtins";
+export * from "./factors/local-source";
+export * from "./factors/registry";
+export type * from "./factors/types";
 export type * from "./types";
